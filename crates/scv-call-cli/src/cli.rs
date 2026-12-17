@@ -98,6 +98,15 @@ pub enum Command {
     /// Install and inspect the resident systemd user service
     #[command(subcommand)]
     Service(ServiceCommand),
+    /// Replace this binary with the latest release from GitHub and restart the service
+    #[command(
+        long_about = "Download the latest scv-call release for this machine from github.com/scv-kr/scv-call, check its SHA-256 and replace this executable. A running service that uses this executable is restarted; refresh the assistants' connector tool lists afterwards."
+    )]
+    Update {
+        /// Only report whether a newer release exists
+        #[arg(long)]
+        check: bool,
+    },
     /// Run the OAuth/MCP server in the foreground (debugging; the service normally runs it)
     #[command(
         long_about = "Run the OAuth/MCP server in the foreground. It binds to localhost; the scv.email relay makes it reachable. Normal installs run it through the resident service."

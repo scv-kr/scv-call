@@ -325,6 +325,26 @@ pub(crate) fn restart_json(state_dir: &Path) -> Result<Value> {
     Ok(value)
 }
 
+/// After `scv-call update` replaced `exe`: restart the service when its unit
+/// runs that same file for `state_dir` and it is running. Returns whether it
+/// restarted. An inactive service picks the new binary up when it next starts.
+pub(crate) fn restart_if_running(state_dir: &Path, exe: &Path) -> Result<bool> {
+    let unit = unit_path()?;
+    let _lock = lock_unit(&unit)?;
+    if !unit.try_exists()? {
+        return Ok(false);
+    }
+    let Ok(installed) = unit_executable(&unit, state_dir) else {
+        return Ok(false);
+    };
+    let same = |path: &Path| fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    if same(&installed) != same(exe) || !is_active()? {
+        return Ok(false);
+    }
+    systemctl(&["restart", UNIT_NAME])?;
+    Ok(true)
+}
+
 fn uninstall(state_dir: &Path) -> Result<Value> {
     let unit = unit_path()?;
     let _lock = lock_unit(&unit)?;

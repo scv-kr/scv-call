@@ -5,7 +5,7 @@ members = ["crates/*"]
 # Shared package metadata. Only the scv-call binary ships (tagged GitHub
 # releases); no crate is published to crates.io.
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.97.1"
 description = "Request code reviews and edits from remote personal assistants against a local Git workspace, over MCP"

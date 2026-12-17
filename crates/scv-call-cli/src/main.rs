@@ -3,6 +3,7 @@ mod connect;
 mod dev_mcp;
 mod human;
 mod service;
+mod update;
 mod version;
 mod watch_all;
 
@@ -210,8 +211,62 @@ async fn run(cli: Cli) -> Result<u8> {
         Command::Relay(command) => relay_command(&state_dir, command, machine).await,
         Command::Approver(command) => approver_command(&state_dir, command, machine).await,
         Command::Service(command) => service::command(&state_dir, command, machine).await,
+        Command::Update { check } => update_command(&state_dir, check, machine).await,
         Command::Mcp { admin } => dev_mcp::run_stdio(&state_dir, admin).await,
     }
+}
+
+async fn update_command(state_dir: &std::path::Path, check: bool, machine: bool) -> Result<u8> {
+    let target = update::target_triple().context(
+        "No release binary is published for this platform; update by rebuilding from source.",
+    )?;
+    let exe = update::current_exe()?;
+    let outcome = update::update(
+        update::RELEASES_API,
+        &exe,
+        env!("CARGO_PKG_VERSION"),
+        target,
+        check,
+    )
+    .await?;
+    let restarted = if outcome.updated {
+        let state_dir = state_dir.to_path_buf();
+        let exe = exe.clone();
+        tokio::task::spawn_blocking(move || service::restart_if_running(&state_dir, &exe))
+            .await
+            .context("The service restart task failed")??
+    } else {
+        false
+    };
+    if machine {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&outcome.to_json(restarted))?
+        );
+    } else if outcome.updated {
+        println!(
+            "Updated scv-call {} -> {} ({}).",
+            outcome.current,
+            outcome.latest,
+            exe.display()
+        );
+        if restarted {
+            println!(
+                "Restarted the service. Refresh the connector tool list in each assistant app."
+            );
+        }
+    } else if outcome.update_available {
+        println!(
+            "scv-call {} is available (installed: {}). Run `scv-call update` to install it.",
+            outcome.latest, outcome.current
+        );
+    } else {
+        println!(
+            "scv-call {} is up to date (latest release: {}).",
+            outcome.current, outcome.latest
+        );
+    }
+    Ok(EXIT_OK)
 }
 
 fn open_app(state_dir: &std::path::Path) -> Result<App> {

@@ -1,4 +1,4 @@
-//! Every `scv-call ...` line in a fenced code block of README.md and, when the
+//! Every `scv-call ...` line in a fenced code block of README.md, README.en.md and, when the
 //! repository carries them, docs/spec/*.md must parse with the real clap definition, so the docs cannot
 //! drift from the CLI unnoticed. Placeholders (`<id>`, `<path>`, `<https://...>`),
 //! optional `[...]` and required `(... | ...)` groups and `a|b` alternatives are
@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 /// line fails the test so the list cannot rot.
 const NOT_COMMANDS: &[(&str, &str)] = &[(
     "scv-call service on your machine",
-    "README architecture diagram, not a command",
+    "README.en.md architecture diagram, not a command",
 )];
 
 #[derive(Debug)]
@@ -43,7 +43,7 @@ fn doc_files() -> Vec<PathBuf> {
         Err(err) => panic!("read docs/spec: {err}"),
     };
     specs.sort();
-    let mut files = vec![root.join("README.md")];
+    let mut files = vec![root.join("README.md"), root.join("README.en.md")];
     files.extend(specs);
     files
 }

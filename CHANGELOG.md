@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
+### Added
+
+- `scv-call update [--check]` installs the latest GitHub release for Linux x86-64 or AArch64 after verifying its SHA-256 and reported version, then restarts the resident service if it runs that executable.
+- Korean README (`README.md`); the English README moved to `README.en.md`. Release archives include both.
+
 ## [0.1.0] - 2026-12-18
 
 First public release. Only the `scv-call` binary ships; no crate is published to crates.io.
@@ -29,5 +36,6 @@ First public release. Only the `scv-call` binary ships; no crate is published to
 - `scv-call --version` prints the crate version and, when known at build time, the git commit.
 - Tagged releases: pushing a `v*` tag builds `scv-call` for `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` and attaches `.tar.gz` archives with SHA-256 sums to a GitHub release.
 
-[Unreleased]: https://github.com/scv-kr/scv-call/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/scv-kr/scv-call/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/scv-kr/scv-call/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/scv-kr/scv-call/releases/tag/v0.1.0

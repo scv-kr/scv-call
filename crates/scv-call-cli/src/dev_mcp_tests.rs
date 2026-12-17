@@ -21,6 +21,8 @@ const EXCLUDED_LEAVES: &[&str] = &[
     "service run",
     "service install",
     "service uninstall",
+    // Replaces the executable the MCP server itself runs: owner CLI only.
+    "update",
     "serve",
     "mcp",
     // Owner-only switch: an MCP client must not turn delegation on itself.
