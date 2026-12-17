@@ -58,15 +58,15 @@ Pending changes may revise this section.
 
 ### Assistant onboarding and presence links
 
-`scv-call connect <dots|muse|grok|claude|gemini>` defaults the assistant ID to the platform unless `--id` is supplied. The CLI reuses local enrollment or waits for relay approval, including in JSON mode. Enrollment holds a lock in the state directory; a second login while it is held fails at once with "login already in progress in another scv-call process" (MCP returns `login_required` with that reason). Developer MCP `assistant` action `connect` can instead return `login_required:true` with verification_url, user_code, login_state and next_step while polling continues. The caller repeats the tool after approval.
+`scv-call connect <dot|muse|grokbot|duet|gemini-agent>` defaults the assistant ID to the platform unless `--id` is supplied. The earlier names `dots`, `grok`, `claude` and `gemini` are still accepted by the CLI and the MCP `connect` action and mean `dot`, `grokbot`, `duet` and `gemini-agent`; they are not listed in help or the tool schema, and an assistant already registered under one of them keeps that ID (pass it with `--id`). The CLI reuses local enrollment or waits for relay approval, including in JSON mode. Enrollment holds a lock in the state directory; a second login while it is held fails at once with "login already in progress in another scv-call process" (MCP returns `login_required` with that reason). Developer MCP `assistant` action `connect` can instead return `login_required:true` with verification_url, user_code, login_state and next_step while polling continues. The caller repeats the tool after approval.
 
 | Platform | Wake preset | Setup |
 | --- | --- | --- |
-| dots | mcp-events | Reports event subscription presence separately from OAuth connection. |
+| dot | mcp-events | Reports event subscription presence separately from OAuth connection. |
 | muse | presence-hook | Ensures a presence binding and supplies its guide URL. |
-| grok | routine-webhook | Validates paired routine URL and key inputs before login. Without the pair it reuses existing configuration, prompts interactively or leaves setup pending. |
-| claude | github-comment | Add the repo to the agent project and subscribe to its doorbell PR. |
-| gemini | github-comment | Route GitHub mail to the watched Gmail and use the printed email alert. |
+| grokbot | routine-webhook | Validates paired routine URL and key inputs before login. Without the pair it reuses existing configuration, prompts interactively or leaves setup pending. |
+| duet | github-comment | Add the repo to the agent project and subscribe to its doorbell PR. |
+| gemini-agent | github-comment | Route GitHub mail to the watched Gmail and use the printed email alert. |
 
 `--wake-pr <owner/repo#N>` (developer MCP: `wake_pr`) sets the doorbell
 destination. `assistant wake-pr set/show/clear` matches the developer MCP

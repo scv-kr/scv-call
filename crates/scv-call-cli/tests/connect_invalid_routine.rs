@@ -32,7 +32,7 @@ fn an_invalid_grok_routine_neither_registers_nor_rotates_the_assistant() {
 
     let invalid = [
         "connect",
-        "grok",
+        "grokbot",
         "--routine-url",
         "not-a-url",
         "--routine-key-file",
@@ -44,20 +44,20 @@ fn an_invalid_grok_routine_neither_registers_nor_rotates_the_assistant() {
     assert_eq!(error["error"]["code"], "invalid_argument");
     let store = FileStore::open(&state).unwrap();
     assert!(
-        store.get_assistant("grok").is_err(),
+        store.get_assistant("grokbot").is_err(),
         "invalid URL registered an assistant"
     );
 
-    let first = run(&["connect", "grok"]);
+    let first = run(&["connect", "grokbot"]);
     assert!(first.status.success());
     let first: Value = serde_json::from_slice(&first.stdout).unwrap();
     assert!(first["approval_secret"].is_string());
-    let generation = store.assistant_secret_generation("grok").unwrap();
+    let generation = store.assistant_secret_generation("grokbot").unwrap();
     let mut rotate = invalid.to_vec();
     rotate.push("--new-key");
     assert_eq!(run(&rotate).status.code(), Some(1));
     assert_eq!(
-        store.assistant_secret_generation("grok").unwrap(),
+        store.assistant_secret_generation("grokbot").unwrap(),
         generation
     );
 }
@@ -87,7 +87,7 @@ fn interactive_grok_shows_connection_values_before_optional_routine_entry() {
     ] {
         // util-linux script supplies a PTY, so the real CLI takes its TTY path.
         let command = format!(
-            "{} --state-dir {} connect grok --id {id}",
+            "{} --state-dir {} connect grokbot --id {id}",
             shell_quote(env!("CARGO_BIN_EXE_scv-call")),
             shell_quote(state.to_str().unwrap())
         );
@@ -109,7 +109,7 @@ fn interactive_grok_shows_connection_values_before_optional_routine_entry() {
         let output = child.wait_with_output().unwrap();
         let stdout = String::from_utf8(output.stdout).unwrap();
         let prompt = stdout
-            .find("Grok routine webhook URL:")
+            .find("Grokbot routine webhook URL:")
             .expect("routine prompt");
         assert!(
             stdout.find("Server URL:").is_some_and(|i| i < prompt),
@@ -127,7 +127,7 @@ fn interactive_grok_shows_connection_values_before_optional_routine_entry() {
             .find("Routine setup pending.")
             .expect("explicit pending result");
         assert!(stdout[pending..].contains(&format!(
-            "scv-call connect grok --id {id} --routine-url <URL> --routine-key-file <path>"
+            "scv-call connect grokbot --id {id} --routine-url <URL> --routine-key-file <path>"
         )));
         let store = FileStore::open(&state).unwrap();
         assert!(store.get_assistant(id).is_ok());

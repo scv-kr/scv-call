@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-18
+
+### Changed
+
+- Assistants are named Dot, Muse, Grokbot, Duet and Gemini Agent in the README, CLI and MCP text, watch lines and specs. The connect presets are now `dot`, `muse`, `grokbot`, `duet` and `gemini-agent` (CLI and MCP `platform`), and a new assistant's default ID follows them. The earlier `dots`, `grok`, `claude` and `gemini` are still accepted; existing registrations keep their IDs.
+- CI and release workflows use `actions/checkout` v7.0.1, `actions/upload-artifact` v7.0.2 and `actions/download-artifact` v8.0.2 (Node.js 24; downloads fail on a digest mismatch).
+
 ## [0.1.1] - 2026-12-18
 
 ### Added
@@ -36,6 +43,7 @@ First public release. Only the `scv-call` binary ships; no crate is published to
 - `scv-call --version` prints the crate version and, when known at build time, the git commit.
 - Tagged releases: pushing a `v*` tag builds `scv-call` for `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` and attaches `.tar.gz` archives with SHA-256 sums to a GitHub release.
 
-[Unreleased]: https://github.com/scv-kr/scv-call/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/scv-kr/scv-call/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/scv-kr/scv-call/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/scv-kr/scv-call/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/scv-kr/scv-call/releases/tag/v0.1.0

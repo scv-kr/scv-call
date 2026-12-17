@@ -260,7 +260,7 @@
       "name": "session"
     },
     {
-      "description": "list: List registered assistants and their wake mode and shell setting. Use before task_create to choose an assistant id. Returns the same JSON as `scv-call --json assistant list`.\nconnect: Connect an assistant (ChatGPT (dots), Muse, Grok, Claude, Gemini) in one call: apply the platform wake preset, register or reuse the assistant without rotating its secret unless new_key is true, configure the Grok routine or Claude/Gemini wake PR when given, and return the URL, key, service status and next_step. Returns the same JSON as `scv-call --json connect`.\nconnect_link: Print the presence-hook guide, hook script and signal URLs for an assistant, from public_base_url or the logged-in relay URL. Mode ensure (default) reuses or creates a link, reissue replaces it, and revoke disables all links for the assistant. Returns the same JSON as `scv-call --json assistant connect-link`.\nset_wake: Change only an assistant's wake mode, keeping its approval secret and generation. Switching to presence-hook ensures the binding and prints the guide URLs. Returns the same JSON as `scv-call --json assistant set-wake`.\nset_shell: Set the remote shell mode for an assistant without rotating its approval key. mode is on, sandboxed or off; the boolean enabled is accepted for one release when mode is absent (true means on, false means off). Returns the same JSON as `scv-call --json assistant set-shell`.\nwake_pr_set: Set an assistant GitHub wake pull request (owner/repo#N). Returns the same JSON as `scv-call --json assistant wake-pr set`.\nwake_pr_show: Show an assistant configured GitHub wake pull request. Returns the same JSON as `scv-call --json assistant wake-pr show`.\nwake_pr_clear: Remove an assistant GitHub wake pull request configuration. Returns the same JSON as `scv-call --json assistant wake-pr clear`.",
+      "description": "list: List registered assistants and their wake mode and shell setting. Use before task_create to choose an assistant id. Returns the same JSON as `scv-call --json assistant list`.\nconnect: Connect an assistant (Dot, Muse, Grokbot, Duet, Gemini Agent) in one call: apply the platform wake preset, register or reuse the assistant without rotating its secret unless new_key is true, configure the Grokbot routine or Duet/Gemini Agent wake PR when given, and return the URL, key, service status and next_step. Returns the same JSON as `scv-call --json connect`.\nconnect_link: Print the presence-hook guide, hook script and signal URLs for an assistant, from public_base_url or the logged-in relay URL. Mode ensure (default) reuses or creates a link, reissue replaces it, and revoke disables all links for the assistant. Returns the same JSON as `scv-call --json assistant connect-link`.\nset_wake: Change only an assistant's wake mode, keeping its approval secret and generation. Switching to presence-hook ensures the binding and prints the guide URLs. Returns the same JSON as `scv-call --json assistant set-wake`.\nset_shell: Set the remote shell mode for an assistant without rotating its approval key. mode is on, sandboxed or off; the boolean enabled is accepted for one release when mode is absent (true means on, false means off). Returns the same JSON as `scv-call --json assistant set-shell`.\nwake_pr_set: Set an assistant GitHub wake pull request (owner/repo#N). Returns the same JSON as `scv-call --json assistant wake-pr set`.\nwake_pr_show: Show an assistant configured GitHub wake pull request. Returns the same JSON as `scv-call --json assistant wake-pr show`.\nwake_pr_clear: Remove an assistant GitHub wake pull request configuration. Returns the same JSON as `scv-call --json assistant wake-pr clear`.",
       "inputSchema": {
         "additionalProperties": false,
         "oneOf": [
@@ -293,11 +293,11 @@
               },
               "platform": {
                 "enum": [
-                  "dots",
+                  "dot",
                   "muse",
-                  "grok",
-                  "claude",
-                  "gemini"
+                  "grokbot",
+                  "duet",
+                  "gemini-agent"
                 ],
                 "type": "string"
               },
@@ -495,11 +495,11 @@
           },
           "platform": {
             "enum": [
-              "dots",
+              "dot",
               "muse",
-              "grok",
-              "claude",
-              "gemini"
+              "grokbot",
+              "duet",
+              "gemini-agent"
             ],
             "type": "string"
           },

@@ -199,7 +199,7 @@ async fn task_status_and_list_report_unclaimed_secs_and_stall_notice() {
     );
     let notice = value["stall_notice"].as_str().expect("stall_notice");
     assert!(
-        notice.contains("ChatGPT has not claimed the task 70 min after the wake"),
+        notice.contains("Dot has not claimed the task 70 min after the wake"),
         "notice: {notice}"
     );
     assert!(
@@ -242,7 +242,7 @@ async fn task_status_and_list_report_unclaimed_secs_and_stall_notice() {
     assert!(human.status.success(), "human: {human:?}");
     let text = String::from_utf8(human.stdout).unwrap();
     assert!(
-        text.contains("wake requested 2h14m ago, not claimed — ChatGPT polls on its own schedule"),
+        text.contains("wake requested 2h14m ago, not claimed — Dot polls on its own schedule"),
         "text: {text}"
     );
     let human_list = aid_out(&state_dir, &["task", "list"]);
@@ -285,7 +285,7 @@ async fn task_watch_prints_both_stall_notices_without_ending() {
         assert_eq!(notices.len(), 2, "two notices: {notices:?}");
         if machine {
             assert_eq!(notices[0]["task_id"], task.id.as_str());
-            assert_eq!(notices[0]["assistant"], "ChatGPT");
+            assert_eq!(notices[0]["assistant"], "Dot");
             assert_eq!(notices[0]["state"], "wake_requested");
             assert_eq!(notices[1]["event"], "stall");
             assert!(
@@ -305,7 +305,7 @@ async fn task_watch_prints_both_stall_notices_without_ending() {
                 notices[0]
                     .as_str()
                     .unwrap()
-                    .starts_with("ChatGPT has not claimed the task 70 min after the wake; the assistant checks on its own schedule"),
+                    .starts_with("Dot has not claimed the task 70 min after the wake; the assistant checks on its own schedule"),
                 "first: {:?}",
                 notices[0]
             );
@@ -313,7 +313,7 @@ async fn task_watch_prints_both_stall_notices_without_ending() {
                 notices[1]
                     .as_str()
                     .unwrap()
-                    .starts_with("ChatGPT has not claimed the task 210 min after the wake"),
+                    .starts_with("Dot has not claimed the task 210 min after the wake"),
                 "second: {:?}",
                 notices[1]
             );
@@ -346,7 +346,7 @@ async fn task_watch_streams_lines_promptly_and_finishes_once() {
     let mut first_line = None;
     while Instant::now() < deadline {
         match watch.rx.recv_timeout(Duration::from_millis(50)) {
-            Ok(line) if line.contains("ChatGPT  read_file mul.py") => {
+            Ok(line) if line.contains("Dot  read_file mul.py") => {
                 first_line = Some(line);
                 break;
             }
@@ -363,7 +363,7 @@ async fn task_watch_streams_lines_promptly_and_finishes_once() {
     let mut got_message = false;
     while started.elapsed() < Duration::from_secs(1) {
         if let Ok(line) = watch.rx.recv_timeout(Duration::from_millis(25))
-            && line.contains("ChatGPT said: Looks clean so far")
+            && line.contains("Dot said: Looks clean so far")
         {
             got_message = true;
             break;
@@ -393,18 +393,15 @@ async fn task_watch_streams_lines_promptly_and_finishes_once() {
     assert!(status.success(), "status: {status}, stderr: {stderr}");
     assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
     let joined = lines.join("\n");
+    assert!(joined.contains("Dot  read_file mul.py"), "lines: {lines:?}");
     assert!(
-        joined.contains("ChatGPT  read_file mul.py"),
-        "lines: {lines:?}"
-    );
-    assert!(
-        joined.contains("ChatGPT said: Looks clean so far"),
+        joined.contains("Dot said: Looks clean so far"),
         "lines: {lines:?}"
     );
     assert_eq!(
         lines
             .iter()
-            .filter(|line| line.contains("ChatGPT  completed"))
+            .filter(|line| line.contains("Dot  completed"))
             .count(),
         1,
         "completed line exactly once: {lines:?}"
@@ -419,7 +416,7 @@ async fn task_watch_streams_lines_promptly_and_finishes_once() {
     );
     let submitted: Vec<&String> = lines
         .iter()
-        .filter(|line| line.contains("ChatGPT  submitted: "))
+        .filter(|line| line.contains("Dot  submitted: "))
         .collect();
     assert_eq!(submitted.len(), 1, "submitted once: {lines:?}");
     let summary = submitted[0]
@@ -429,7 +426,7 @@ async fn task_watch_streams_lines_promptly_and_finishes_once() {
     assert_eq!(summary.chars().count(), MAX_RESULT_ACTIVITY_CHARS);
     assert!(!joined.contains(&"x".repeat(MAX_RESULT_ACTIVITY_CHARS + 1)));
     assert!(
-        joined.contains("ChatGPT said: ok\\u{2028}split\\u{202e}bidi"),
+        joined.contains("Dot said: ok\\u{2028}split\\u{202e}bidi"),
         "invisible format chars must be escaped: {lines:?}"
     );
     assert!(!joined.contains('\u{2028}') && !joined.contains('\u{202e}'));
@@ -500,7 +497,7 @@ async fn task_watch_shows_wake_failed_and_exits_not_completed() {
     assert_eq!(output.status.code(), Some(3));
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("ChatGPT  wake failed: no active presence link"),
+        stdout.contains("Dot  wake failed: no active presence link"),
         "stdout: {stdout}"
     );
     assert!(
@@ -537,7 +534,7 @@ async fn task_watch_tolerates_partial_line_and_prints_it_when_completed() {
     let mut got_line = false;
     while Instant::now() < deadline {
         if let Ok(line) = watch.rx.recv_timeout(Duration::from_millis(25))
-            && line.contains("ChatGPT  write_file partial.py")
+            && line.contains("Dot  write_file partial.py")
         {
             got_line = true;
             break;
@@ -567,7 +564,7 @@ async fn task_watch_tolerates_partial_line_and_prints_it_when_completed() {
     assert!(
         lines
             .iter()
-            .any(|line| line.contains("ChatGPT  write_file partial.py")),
+            .any(|line| line.contains("Dot  write_file partial.py")),
         "lines: {lines:?}"
     );
 }
@@ -600,11 +597,11 @@ async fn task_watch_prints_date_separator_when_local_date_changes() {
     let lines: Vec<&str> = stdout.lines().collect();
     let second = lines
         .iter()
-        .position(|line| line.contains("ChatGPT  second day"))
+        .position(|line| line.contains("Dot  second day"))
         .unwrap();
     let third = lines
         .iter()
-        .position(|line| line.contains("ChatGPT  third day"))
+        .position(|line| line.contains("Dot  third day"))
         .unwrap();
     fn is_separator(line: &str) -> bool {
         line.starts_with("--- ") && line.ends_with(" ---")
@@ -651,14 +648,11 @@ async fn task_watch_reports_failed_state_and_exit_code() {
     assert_eq!(output.status.code(), Some(3));
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(
-        stdout.contains("ChatGPT  failed: checks failed"),
+        stdout.contains("Dot  failed: checks failed"),
         "stdout: {stdout}"
     );
     assert_eq!(
-        stdout
-            .lines()
-            .filter(|line| *line == "ChatGPT  failed")
-            .count(),
+        stdout.lines().filter(|line| *line == "Dot  failed").count(),
         1,
         "single final state line: {stdout}"
     );
@@ -781,7 +775,7 @@ async fn resumed_watch_catches_late_result_once() {
         .rx
         .recv_timeout(Duration::from_secs(5))
         .unwrap()
-        .contains("ChatGPT said: ready")
+        .contains("Dot said: ready")
     {}
     app.record_activity(&task.id, "dots", ActivityKind::Result, "late entry")
         .unwrap();
@@ -825,7 +819,7 @@ async fn resumed_watch_falls_back_when_activity_full() {
     );
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(out.status.success());
-    assert_eq!(text.matches("ChatGPT  submitted: first").count(), 1);
+    assert_eq!(text.matches("Dot  submitted: first").count(), 1);
     assert!(!text.contains("second"));
 }
 
@@ -991,9 +985,7 @@ async fn watch_fallback_matches_human_json_and_mcp_at_activity_limit() {
         assert_eq!(human.status.code(), Some(expected_code), "label: {label}");
         let human = String::from_utf8_lossy(&human.stdout);
         assert_eq!(
-            human
-                .matches("ChatGPT  submitted: fallback summary")
-                .count(),
+            human.matches("Dot  submitted: fallback summary").count(),
             1,
             "human output for {label}: {human}"
         );
@@ -1038,7 +1030,7 @@ async fn watch_fallback_matches_human_json_and_mcp_at_activity_limit() {
         assert!(
             payload["lines"].as_array().unwrap().iter().any(|line| line
                 .as_str()
-                .is_some_and(|line| line.contains("ChatGPT  submitted: fallback summary"))),
+                .is_some_and(|line| line.contains("Dot  submitted: fallback summary"))),
             "MCP lines for {label}: {:?}",
             payload["lines"]
         );
@@ -1078,7 +1070,7 @@ async fn late_wake_failure_is_not_printed_twice() {
     assert_eq!(
         lines
             .iter()
-            .filter(|l| l.contains("ChatGPT  wake failed:"))
+            .filter(|l| l.contains("Dot  wake failed:"))
             .count(),
         1
     );
@@ -1213,7 +1205,7 @@ async fn idle_watch_reports_resumable_cursor_not_failure() {
             assert_eq!(event["event"], "idle");
             assert_eq!(event["next_cursor"], cursor);
         } else {
-            assert!(text.starts_with("ChatGPT  still running; resume with: scv-call --state-dir "));
+            assert!(text.starts_with("Dot  still running; resume with: scv-call --state-dir "));
             assert!(
                 text.trim_end()
                     .ends_with(&format!("task watch {} --after {cursor}", task.id))
@@ -1313,7 +1305,7 @@ async fn watch_all_starts_from_now_follows_new_tasks_and_prints_end_lines() {
     wait_for(&watch, &mut seen, 10, |lines| {
         lines
             .iter()
-            .any(|l| l == &format!("ChatGPT [{a}]  completed: done one second line"))
+            .any(|l| l == &format!("Dot [{a}]  completed: done one second line"))
             && lines
                 .iter()
                 .any(|l| l.starts_with(&format!("Muse [{b}]  completed: ")))
@@ -1334,11 +1326,11 @@ async fn watch_all_starts_from_now_follows_new_tasks_and_prints_end_lines() {
         "finished task: {seen:?}"
     );
     assert!(
-        joined.contains(&format!("ChatGPT [{a}]  read_file new.py")),
+        joined.contains(&format!("Dot [{a}]  read_file new.py")),
         "{seen:?}"
     );
     assert!(
-        joined.contains(&format!("ChatGPT [{a}]  search_files TODO")),
+        joined.contains(&format!("Dot [{a}]  search_files TODO")),
         "{seen:?}"
     );
     // The task created after start prints from its beginning.

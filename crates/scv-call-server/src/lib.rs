@@ -642,7 +642,7 @@ const SUPPORTED_PROTOCOL_VERSIONS: [&str; 5] = [
 const FALLBACK_PROTOCOL_VERSION: &str = SUPPORTED_PROTOCOL_VERSIONS[1];
 
 /// `server/discover` returns the same capabilities as `initialize` without a
-/// session; ChatGPT reads `capabilities.events` here before `events/subscribe`.
+/// session; Dot reads `capabilities.events` here before `events/subscribe`.
 async fn discover(backend: &Backend, assistant: &str) -> Result<Value, Fault> {
     let mut result = initialize(backend, assistant, FALLBACK_PROTOCOL_VERSION).await?;
     let object = result.as_object_mut().ok_or_else(internal)?;

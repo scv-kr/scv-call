@@ -747,7 +747,7 @@ fn server_instructions(admin: bool) -> String {
         .collect::<Vec<_>>()
         .join(", ");
     let connect_presets = if admin {
-        " Connect presets: ChatGPT (dots), Muse (muse), and Grok (grok)."
+        " Connect presets: Dot (dot), Muse (muse), Grokbot (grokbot), Duet (duet) and Gemini Agent (gemini-agent)."
     } else {
         ""
     };
@@ -1070,10 +1070,10 @@ fn operation_schemas() -> Vec<Value> {
         ),
         tool(
             "assistant_connect",
-            "Connect an assistant (ChatGPT (dots), Muse, Grok, Claude, Gemini) in one call: apply the platform wake preset, register or reuse the assistant without rotating its secret unless new_key is true, configure the Grok routine or Claude/Gemini wake PR when given, and return the URL, key, service status and next_step. Returns the same JSON as `scv-call --json connect`.",
+            "Connect an assistant (Dot, Muse, Grokbot, Duet, Gemini Agent) in one call: apply the platform wake preset, register or reuse the assistant without rotating its secret unless new_key is true, configure the Grokbot routine or Duet/Gemini Agent wake PR when given, and return the URL, key, service status and next_step. Returns the same JSON as `scv-call --json connect`.",
             object_schema(
                 json!({
-                    "platform": {"type": "string", "enum": ["dots", "muse", "grok", "claude", "gemini"]},
+                    "platform": {"type": "string", "enum": ["dot", "muse", "grokbot", "duet", "gemini-agent"]},
                     "id": {"type": "string"},
                     "new_key": {"type": "boolean", "default": false},
                     "routine_url": {"type": "string"},
@@ -2603,7 +2603,9 @@ async fn execute_tool(app: &App, params: &Value, background_tasks: &SharedTasks)
             )?;
             let platform = required_str(&arguments, "platform")?;
             let platform = crate::connect::Platform::parse(platform).ok_or_else(|| {
-                ToolError::invalid_argument("platform must be dots, muse, grok, claude or gemini")
+                ToolError::invalid_argument(
+                    "platform must be dot, muse, grokbot, duet or gemini-agent",
+                )
             })?;
             let id = optional_str(&arguments, "id")?.map(str::to_string);
             let new_key = optional_bool(&arguments, "new_key")?;

@@ -66,3 +66,21 @@ fn unexpired_or_undated_oauth_tokens_are_present() {
     }));
     assert!(oauth_token_present(&state.0, "dots", 1));
 }
+
+#[test]
+fn presets_use_assistant_names_and_accept_earlier_ones() {
+    use crate::connect::Platform;
+    for (name, earlier, platform, display) in [
+        ("dot", "dots", Platform::Dots, "Dot"),
+        ("grokbot", "grok", Platform::Grok, "Grokbot"),
+        ("duet", "claude", Platform::Duet, "Duet"),
+        ("gemini-agent", "gemini", Platform::Gemini, "Gemini Agent"),
+    ] {
+        assert_eq!(Platform::parse(name), Some(platform));
+        assert_eq!(Platform::parse(earlier), Some(platform));
+        assert_eq!(platform.as_str(), name);
+        assert_eq!(platform.display_name(), display);
+        assert_eq!(crate::assistant_display_name(name), display);
+    }
+    assert_eq!(Platform::parse("muse"), Some(Platform::Muse));
+}

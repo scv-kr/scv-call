@@ -29,16 +29,16 @@ fn connect_recovery_names_the_actual_cli_and_grouped_mcp_actions() {
         assert!(output.status.success());
         String::from_utf8(output.stdout).unwrap()
     };
-    run(&["connect", "dots"]);
-    let retry = run(&["connect", "dots"]);
+    run(&["connect", "dot"]);
+    let retry = run(&["connect", "dot"]);
     let human = retry
         .lines()
         .find(|line| line.starts_with("Next step:"))
         .unwrap();
-    assert!(human.contains("scv-call connect dots --new-key"), "{human}");
+    assert!(human.contains("scv-call connect dot --new-key"), "{human}");
     assert!(!human.contains("assistant_connect"), "{human}");
 
-    for (platform, expected) in [("dots", "new_key"), ("grok", "routine_key")] {
+    for (platform, expected) in [("dot", "new_key"), ("grokbot", "routine_key")] {
         let response: Value = serde_json::from_str(&run(&["--json", "connect", platform])).unwrap();
         let step = response["next_step"].as_str().unwrap();
         assert!(
@@ -50,13 +50,13 @@ fn connect_recovery_names_the_actual_cli_and_grouped_mcp_actions() {
         );
         assert!(!step.contains("assistant_connect"), "{step}");
     }
-    let pending = run(&["connect", "grok", "--id", "fresh-grok"]);
+    let pending = run(&["connect", "grokbot", "--id", "fresh-grok"]);
     let human = pending
         .lines()
         .find(|line| line.starts_with("Next step:"))
         .unwrap();
     assert!(
-        human.contains("scv-call connect grok --id fresh-grok --routine-url")
+        human.contains("scv-call connect grokbot --id fresh-grok --routine-url")
             && human.contains("--routine-key-file"),
         "{human}"
     );

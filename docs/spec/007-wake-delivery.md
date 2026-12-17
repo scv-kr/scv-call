@@ -63,7 +63,7 @@ The caller waits at most **30 seconds** for the worker result. Expiry returns Pe
 ### GitHub pull request comment
 
 `github_comment` is a push mode (5-minute stale threshold). The operator
-provides `owner/repo#N` via `assistant wake-pr set` or the Claude/Gemini
+provides `owner/repo#N` via `assistant wake-pr set` or the Duet/Gemini Agent
 connect preset. The private state pins the absolute `gh` executable from
 PATH; the service uses the service user's existing GitHub CLI authentication,
 not an scv-call token. Each batch checks `gh auth status --hostname github.com`

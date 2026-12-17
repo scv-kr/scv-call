@@ -252,7 +252,7 @@ fn connect_grok_noninteractive_sets_routine_and_prints_two_lines() {
         &state,
         &[
             "connect",
-            "grok",
+            "grokbot",
             "--routine-url",
             "https://8.8.8.8/hook",
             "--routine-key-file",
@@ -278,11 +278,11 @@ fn connect_grok_noninteractive_sets_routine_and_prints_two_lines() {
 
     let store = FileStore::open(&state).expect("open store");
     assert_eq!(
-        store.get_assistant("grok").expect("assistant").wake,
+        store.get_assistant("grokbot").expect("assistant").wake,
         WakeMode::RoutineWebhook
     );
     let routine = store
-        .get_routine("grok")
+        .get_routine("grokbot")
         .expect("routine")
         .expect("configured");
     assert_eq!(routine.url, "https://8.8.8.8/hook");
@@ -298,7 +298,7 @@ fn connect_grok_noninteractive_sets_routine_and_prints_two_lines() {
         assert_eq!(mode, 0o600);
     }
 
-    let second = run_scv_call(&state, &["connect", "grok"], None, &[]);
+    let second = run_scv_call(&state, &["connect", "grokbot"], None, &[]);
     assert_success(&second, "grok rerun");
     let second_stdout = stdout_text(&second);
     let lines: Vec<&str> = second_stdout.lines().collect();
@@ -315,7 +315,7 @@ fn connect_dots_prints_relay_url_and_key_with_mcp_events_wake() {
     let state = tmp.path().join("state");
     let base = fake_relay_account(&state);
 
-    let first = run_scv_call(&state, &["connect", "dots"], None, &[]);
+    let first = run_scv_call(&state, &["connect", "dot"], None, &[]);
     assert_success(&first, "dots connect");
     let stdout = stdout_text(&first);
     let lines: Vec<&str> = stdout.lines().collect();
@@ -334,12 +334,12 @@ fn connect_dots_prints_relay_url_and_key_with_mcp_events_wake() {
 
     let store = FileStore::open(&state).expect("open store");
     assert_eq!(
-        store.get_assistant("dots").expect("assistant").wake,
+        store.get_assistant("dot").expect("assistant").wake,
         WakeMode::McpEvents
     );
     assert_eq!(
         store.resolve_assistant_secret(&key).expect("resolve"),
-        Some("dots".to_string())
+        Some("dot".to_string())
     );
 }
 
@@ -350,11 +350,11 @@ fn connect_dots_reports_prompt_and_subscription_next_step() {
     fake_relay_account(&state);
     std::fs::write(
         state.join("oauth.json"),
-        r#"{"version":1,"access_tokens":{"hash":{"assistant":"dots","secret_generation":1}}}"#,
+        r#"{"version":1,"access_tokens":{"hash":{"assistant":"dot","secret_generation":1}}}"#,
     )
     .unwrap();
 
-    let first = run_scv_call(&state, &["--json", "connect", "dots"], None, &[]);
+    let first = run_scv_call(&state, &["--json", "connect", "dot"], None, &[]);
     assert_success(&first, "dots subscription status");
     let first: Value = serde_json::from_slice(&first.stdout).unwrap();
     assert_eq!(
@@ -364,7 +364,7 @@ fn connect_dots_reports_prompt_and_subscription_next_step() {
     assert_eq!(first["events_subscribed"], false);
     assert_eq!(
         first["next_step"],
-        "Paste assistant_prompt into a ChatGPT chat so it subscribes to task.dispatched."
+        "Paste assistant_prompt into a Dot chat so it subscribes to task.dispatched."
     );
     assert_eq!(first["key_reissue_required"], false);
 
@@ -375,10 +375,10 @@ fn connect_dots_reports_prompt_and_subscription_next_step() {
         + 60_000;
     std::fs::write(
         state.join("subscriptions.json"),
-        json!({"dots": {"subscriptions": [{"expires": expires}]}}).to_string(),
+        json!({"dot": {"subscriptions": [{"expires": expires}]}}).to_string(),
     )
     .unwrap();
-    let second = run_scv_call(&state, &["--json", "connect", "dots"], None, &[]);
+    let second = run_scv_call(&state, &["--json", "connect", "dot"], None, &[]);
     assert_success(&second, "dots subscribed status");
     let second: Value = serde_json::from_slice(&second.stdout).unwrap();
     assert_eq!(second["events_subscribed"], true);
@@ -997,7 +997,7 @@ fn cli_human_connect_still_waits_for_relay_login() {
     relay.set_complete();
     let output = run_scv_call_timeout(
         &state,
-        &["connect", "dots"],
+        &["connect", "dot"],
         &[("SCV_CALL_RELAY_ORIGIN", relay.origin())],
         Duration::from_secs(6),
     );
@@ -1021,7 +1021,7 @@ fn json_connect_grok_missing_key_names_the_cli_flags() {
         &[
             "--json",
             "connect",
-            "grok",
+            "grokbot",
             "--routine-url",
             "https://example.invalid/hook",
         ],
@@ -1046,7 +1046,12 @@ fn grok_routine_arguments_are_validated_before_registration() {
 
     let missing_key = run_scv_call(
         &state,
-        &["connect", "grok", "--routine-url", "https://8.8.8.8/hook"],
+        &[
+            "connect",
+            "grokbot",
+            "--routine-url",
+            "https://8.8.8.8/hook",
+        ],
         None,
         &[("SCV_CALL_ROUTINE_HOST_ALLOWLIST", "8.8.8.8")],
     );
@@ -1059,14 +1064,14 @@ fn grok_routine_arguments_are_validated_before_registration() {
     assert!(
         FileStore::open(&state)
             .unwrap()
-            .get_assistant("grok")
+            .get_assistant("grokbot")
             .is_err(),
         "grok assistant must not be registered when the pair is incomplete"
     );
 
     let missing_url = run_scv_call(
         &state,
-        &["connect", "grok", "--routine-key-file", "-"],
+        &["connect", "grokbot", "--routine-key-file", "-"],
         Some("routine-secret-xyz\n"),
         &[],
     );
@@ -1078,11 +1083,11 @@ fn grok_routine_arguments_are_validated_before_registration() {
     assert!(
         FileStore::open(&state)
             .unwrap()
-            .get_assistant("grok")
+            .get_assistant("grokbot")
             .is_err()
     );
 
-    let missing_both = run_scv_call(&state, &["--json", "connect", "grok"], None, &[]);
+    let missing_both = run_scv_call(&state, &["--json", "connect", "grokbot"], None, &[]);
     assert_success(&missing_both, "grok without routine args");
     let grok_value: Value = serde_json::from_slice(&missing_both.stdout).unwrap();
     assert_eq!(grok_value["routine_url"], Value::Null);
@@ -1109,7 +1114,7 @@ fn grok_routine_arguments_are_validated_before_registration() {
     let partial = mcp.call_tool_result(
         1,
         "assistant",
-        json!({"action": "connect","platform": "grok", "routine_url": "https://8.8.8.8/hook"}),
+        json!({"action": "connect","platform": "grokbot", "routine_url": "https://8.8.8.8/hook"}),
     );
     assert_eq!(partial["isError"], true, "{partial}");
     assert_eq!(
@@ -1396,7 +1401,7 @@ fn cli_human_connect_reports_waiting_device_on_stderr() {
     relay.require_device_approval_once();
     let output = run_scv_call_timeout(
         &state,
-        &["connect", "dots"],
+        &["connect", "dot"],
         &[("SCV_CALL_RELAY_ORIGIN", relay.origin())],
         Duration::from_secs(8),
     );
@@ -1441,7 +1446,7 @@ fn dev_mcp_grok_first_connect_starts_relay_login_without_routine_args() {
     let first = mcp.call_tool(
         1,
         "assistant",
-        json!({"action": "connect","platform": "grok"}),
+        json!({"action": "connect","platform": "grokbot"}),
     );
     assert_eq!(first["login_required"], true);
     assert_eq!(first["user_code"], "GROK-1234");
@@ -1454,10 +1459,10 @@ fn dev_mcp_grok_first_connect_starts_relay_login_without_routine_args() {
     let second = mcp.call_tool(
         2,
         "assistant",
-        json!({"action": "connect","platform": "grok"}),
+        json!({"action": "connect","platform": "grokbot"}),
     );
     assert!(second.get("login_required").is_none(), "{second}");
-    assert_eq!(second["assistant"], "grok");
+    assert_eq!(second["assistant"], "grokbot");
     assert!(second["approval_secret"].as_str().is_some());
     assert_eq!(second["routine_url"], Value::Null);
     assert!(
@@ -1487,20 +1492,20 @@ fn dev_mcp_assistant_connect_new_key_rotates_and_warns_when_connected() {
     let first = mcp.call_tool(
         1,
         "assistant",
-        json!({"action": "connect","platform": "dots"}),
+        json!({"action": "connect","platform": "dot"}),
     );
     let key1 = first["approval_secret"].as_str().unwrap().to_string();
     assert_eq!(first["warning"], Value::Null);
 
     std::fs::write(
         state.join("oauth.json"),
-        r#"{"version":1,"access_tokens":{"hash":{"assistant":"dots","secret_generation":1}}}"#,
+        r#"{"version":1,"access_tokens":{"hash":{"assistant":"dot","secret_generation":1}}}"#,
     )
     .unwrap();
     let connected = mcp.call_tool(
         2,
         "assistant",
-        json!({"action": "connect","platform": "dots"}),
+        json!({"action": "connect","platform": "dot"}),
     );
     assert_eq!(connected["connected"], true);
     assert_eq!(connected["key_reissue_required"], false);
@@ -1510,7 +1515,7 @@ fn dev_mcp_assistant_connect_new_key_rotates_and_warns_when_connected() {
     let rotated = mcp.call_tool(
         3,
         "assistant",
-        json!({"action": "connect","platform": "dots", "new_key": true}),
+        json!({"action": "connect","platform": "dot", "new_key": true}),
     );
     let key2 = rotated["approval_secret"].as_str().unwrap().to_string();
     assert_ne!(key1, key2);
@@ -1563,7 +1568,7 @@ fn dev_mcp_connect_reports_service_error_when_systemctl_fails() {
     let value = mcp.call_tool(
         1,
         "assistant",
-        json!({"action": "connect","platform": "dots"}),
+        json!({"action": "connect","platform": "dot"}),
     );
     assert_eq!(value["service_active"], false);
     assert_eq!(value["relay_connected"], false);
@@ -1617,7 +1622,7 @@ fn dev_mcp_login_calls_open_browser_only_for_https_urls() {
     let _ = mcp_http.call_tool(
         1,
         "assistant",
-        json!({"action": "connect","platform": "dots"}),
+        json!({"action": "connect","platform": "dot"}),
     );
     thread::sleep(Duration::from_millis(150));
     assert!(
@@ -1672,7 +1677,7 @@ fn dev_mcp_login_calls_open_browser_only_for_https_urls() {
     let _ = mcp_https.call_tool(
         1,
         "assistant",
-        json!({"action": "connect","platform": "dots"}),
+        json!({"action": "connect","platform": "dot"}),
     );
     wait_until("browser stub log", Duration::from_secs(3), || {
         std::fs::read_to_string(&browser_log)
@@ -1704,7 +1709,7 @@ fn human_connect_includes_next_step_and_service_state() {
     let systemctl = fake_inactive_systemctl(tmp.path());
     let output = run_scv_call(
         &state,
-        &["connect", "dots"],
+        &["connect", "dot"],
         None,
         &[("SCV_CALL_SYSTEMCTL", systemctl.to_str().unwrap())],
     );
@@ -1721,7 +1726,7 @@ fn human_connect_includes_next_step_and_service_state() {
     fake_relay_account(&state2);
     let output = run_scv_call(
         &state2,
-        &["connect", "dots"],
+        &["connect", "dot"],
         None,
         &[("SCV_CALL_SYSTEMCTL", bad.to_str().unwrap())],
     );
@@ -1740,14 +1745,14 @@ fn human_connect_new_key_marks_reapproval_required() {
     let tmp = TempDir::new("connect-human-new-key");
     let state = tmp.path().join("state");
     fake_relay_account(&state);
-    let first = run_scv_call(&state, &["connect", "dots"], None, &[]);
+    let first = run_scv_call(&state, &["connect", "dot"], None, &[]);
     assert_success(&first, "first dots connect");
     std::fs::write(
         state.join("oauth.json"),
-        r#"{"version":1,"access_tokens":{"hash":{"assistant":"dots","secret_generation":1}}}"#,
+        r#"{"version":1,"access_tokens":{"hash":{"assistant":"dot","secret_generation":1}}}"#,
     )
     .unwrap();
-    let rotated = run_scv_call(&state, &["connect", "dots", "--new-key"], None, &[]);
+    let rotated = run_scv_call(&state, &["connect", "dot", "--new-key"], None, &[]);
     assert_success(&rotated, "human new-key connect");
     let combined = format!("{}\n{}", stdout_text(&rotated), stderr_text(&rotated));
     assert!(
@@ -1775,18 +1780,18 @@ fn dev_mcp_assistant_connect_hides_revoked_account_as_connected() {
     let first = mcp.call_tool(
         1,
         "assistant",
-        json!({"action": "connect","platform": "dots"}),
+        json!({"action": "connect","platform": "dot"}),
     );
     assert_eq!(first["connected"], false);
     std::fs::write(
         state.join("oauth.json"),
-        r#"{"version":1,"access_tokens":{"hash":{"assistant":"dots","secret_generation":1}}}"#,
+        r#"{"version":1,"access_tokens":{"hash":{"assistant":"dot","secret_generation":1}}}"#,
     )
     .unwrap();
     let connected = mcp.call_tool(
         2,
         "assistant",
-        json!({"action": "connect","platform": "dots"}),
+        json!({"action": "connect","platform": "dot"}),
     );
     assert_eq!(connected["connected"], true);
 
@@ -1804,7 +1809,7 @@ fn dev_mcp_assistant_connect_hides_revoked_account_as_connected() {
     let revoked = mcp.call_tool(
         3,
         "assistant",
-        json!({"action": "connect","platform": "dots"}),
+        json!({"action": "connect","platform": "dot"}),
     );
     assert_eq!(revoked["connected"], false, "{revoked}");
     assert_eq!(revoked["relay_connected"], false, "{revoked}");
@@ -1836,7 +1841,7 @@ fn connect_ignores_another_device_stop() {
         .to_string(),
     )
     .unwrap();
-    let output = run_scv_call(&state, &["--json", "connect", "dots"], None, &[]);
+    let output = run_scv_call(&state, &["--json", "connect", "dot"], None, &[]);
     assert_success(&output, "connect");
     let value: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert!(value["relay_error"].is_null());
@@ -1859,7 +1864,7 @@ fn connect_ignores_service_failure_when_active() {
     .unwrap();
     let output = run_scv_call(
         &state,
-        &["--json", "connect", "dots"],
+        &["--json", "connect", "dot"],
         None,
         &[("SCV_CALL_SYSTEMCTL", "/usr/bin/true")],
     );
@@ -1878,8 +1883,8 @@ fn cli_enrollment_fails_fast_while_locked() {
     let origin = "http://127.0.0.1:9";
     for args in [
         &["--json", "relay", "login", "--origin", origin][..],
-        &["connect", "dots"],
-        &["--json", "connect", "dots"],
+        &["connect", "dot"],
+        &["--json", "connect", "dot"],
     ] {
         let out = run_scv_call_timeout(
             &state,

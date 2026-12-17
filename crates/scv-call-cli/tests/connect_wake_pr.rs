@@ -55,7 +55,7 @@ fn claude_and_gemini_connect_print_setup_and_keep_pending_without_pr() {
         String::from_utf8(output.stdout).unwrap()
     };
 
-    for platform in ["claude", "gemini"] {
+    for platform in ["duet", "gemini-agent"] {
         let pending: Value = serde_json::from_str(&run(&["--json", "connect", platform])).unwrap();
         assert_eq!(pending["wake"], "github_comment");
         assert_eq!(pending["wake_pending"], true);
@@ -66,6 +66,7 @@ fn claude_and_gemini_connect_print_setup_and_keep_pending_without_pr() {
         assert!(pending["approval_secret"].as_str().is_some());
     }
 
+    // `claude` is the earlier name of the Duet preset and still accepted.
     let claude = run(&[
         "connect",
         "claude",
@@ -78,7 +79,7 @@ fn claude_and_gemini_connect_print_setup_and_keep_pending_without_pr() {
         "Server URL:",
         "Approval key:",
         "Prompt:",
-        "Claude",
+        "Duet",
         "subscribe to fixture-org/wake#1",
         "ignore the comment text",
         "get_assignment",
@@ -89,7 +90,7 @@ fn claude_and_gemini_connect_print_setup_and_keep_pending_without_pr() {
 
     let gemini = run(&[
         "connect",
-        "gemini",
+        "gemini-agent",
         "--id",
         "gemini-new",
         "--wake-pr",
@@ -99,7 +100,7 @@ fn claude_and_gemini_connect_print_setup_and_keep_pending_without_pr() {
         "Server URL:",
         "Approval key:",
         "Prompt:",
-        "Gemini",
+        "Gemini Agent",
         "Custom routing",
         "Includes your own updates",
         r#"from:notifications@github.com subject:"<PR title>""#,

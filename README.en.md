@@ -1,11 +1,13 @@
 # scv-call
 
+Call your AI assistants (Dot, Duet, Gemini Agent, Grokbot, Muse) to work on your local repo.
+
 [한국어](README.md) · **English**
 
 Guide and relay: [https://scv.email](https://scv.email)
 
 scv-call lets you hand a coding task — a review or an edit — to a remote
-personal assistant (for example ChatGPT, Claude, Gemini, Grok or Muse) and
+personal assistant (for example Dot, Duet, Gemini Agent, Grokbot or Muse) and
 have it work directly in a Git workspace on your own machine, without exposing
 that machine to the internet yourself. You create tasks from your terminal or your local
 coding agent; the assistant claims them, reads and edits files through MCP
@@ -53,8 +55,8 @@ scv-call service on your machine ── outbound tunnel ──▶ scv.email rela
 - A [scv.email](https://scv.email) relay account (created during
   `scv-call relay login`).
 - A remote assistant that can connect to a custom MCP server over HTTPS with
-  OAuth. Presets exist for ChatGPT (`dots`), Muse (`muse`), Grok (`grok`),
-  Claude (`claude`) and Gemini (`gemini`).
+  OAuth. Presets exist for Dot (`dot`), Muse (`muse`), Grokbot (`grokbot`),
+  Duet (`duet`) and Gemini Agent (`gemini-agent`).
 - Optional: a local coding agent that speaks stdio MCP, if you want to create
   and follow tasks from it instead of the CLI. Chrome is only needed for the
   optional approver (see below).
@@ -113,8 +115,8 @@ connector's tool list in each assistant app. On other platforms, rerun the
    enrollment is saved; follow the printed next step to start the service.
    Logs: `journalctl --user -u scv-call`.
 
-2. **Connect an assistant.** Pick your platform — `dots` (ChatGPT), `muse`
-   (Muse), `grok` (Grok), `claude` (Claude), or `gemini` (Gemini):
+2. **Connect an assistant.** Pick your platform — `dot` (Dot), `muse`
+   (Muse), `grokbot` (Grokbot), `duet` (Duet), or `gemini-agent` (Gemini Agent):
 
    ```sh
    scv-call connect muse
@@ -125,18 +127,18 @@ connector's tool list in each assistant app. On other platforms, rerun the
    app, add the server URL, including `/mcp`, as a custom MCP server and
    approve OAuth with the approval key. For Muse, give it the guide URL to
    install its wake hook, then paste the printed prompt into a chat. For
-   ChatGPT, paste the prompt so it subscribes to `task.dispatched`. For Grok,
+   Dot, paste the prompt so it subscribes to `task.dispatched`. For Grokbot,
    create a routine webhook in the app and enter its URL and key when the CLI
    prompts, or supply both up front with
-   `scv-call connect grok --routine-url <URL> --routine-key-file <path>`,
-   then paste the printed prompt into Grok. A normal rerun does not print an
+   `scv-call connect grokbot --routine-url <URL> --routine-key-file <path>`,
+   then paste the printed prompt into Grokbot. A normal rerun does not print an
    existing key; if you lost it, use `--new-key` and reapprove OAuth.
 
-   For Claude or Gemini, use one never-merged draft pull request per assistant
+   For Duet or Gemini Agent, use one never-merged draft pull request per assistant
    in a private GitHub repo. Install GitHub CLI and run `gh auth login` as the
-   service user. Run `scv-call connect claude --wake-pr 'owner/repo#1'` (or
-   `scv-call connect gemini --wake-pr 'owner/repo#2'` for Gemini). Claude
-   needs the repo in its agent project and a PR subscription. Gemini needs
+   service user. Run `scv-call connect duet --wake-pr 'owner/repo#1'` (or
+   `scv-call connect gemini-agent --wake-pr 'owner/repo#2'` for Gemini Agent). Duet
+   needs the repo in its agent project and a PR subscription. Gemini Agent needs
    GitHub organization mail routed to the Gmail it reads, **Includes your own
    updates** enabled, and the printed email alert with the actual PR title.
    Without the flag, a new assistant is registered with wake setup pending.
@@ -334,8 +336,8 @@ the current workspace configuration and shell mode.
   and confirm the assistant app still has the server connected and the
   `Prompt:` pasted. `scv-call task wake <id>` retries delivery;
   `scv-call task watch <id>` shows wake failures and their reasons.
-- **Claude's doorbell stopped waking it:** resubscribe to the draft PR.
-- **Gemini is not receiving doorbell mail:** verify GitHub's organization
+- **Duet's doorbell stopped waking it:** resubscribe to the draft PR.
+- **Gemini Agent is not receiving doorbell mail:** verify GitHub's organization
   custom routing, **Includes your own updates**, and the alert's sender and
   subject. If posting failed, check `gh auth status --hostname github.com` as
   the service user. For a changed executable path, rerun `assistant wake-pr set`.
@@ -363,7 +365,7 @@ parsing errors are printed as text, and `mcp` uses its own stdio protocol.
 scv-call assistant wake-pr set <id> <owner/repo#N>
 scv-call assistant wake-pr show <id>
 scv-call assistant wake-pr clear <id>
-scv-call connect <dots|muse|grok|claude|gemini> [--id <id>] [--new-key] \
+scv-call connect <dot|muse|grokbot|duet|gemini-agent> [--id <id>] [--new-key] \
   [--routine-url <URL>] [--routine-key-file <path|->] [--wake-pr <owner/repo#N>]
 # Registering an existing id rotates its key. Use set-wake to change only the wake mode.
 scv-call assistant register <id> --wake <mcp-events|poll|presence-hook|routine-webhook|github-comment>

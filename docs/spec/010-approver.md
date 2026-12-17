@@ -9,7 +9,7 @@ This spec covers `scv-call-approver`. It approves an assistant's own in-app appr
 
 Why it exists: an assistant stops working while a card is unanswered, and scv-call messages do not clear the card (owner, 2026-12-16). The cards come from the assistant app's own write connectors, for example a GitHub branch, rather than from scv-call tools.
 
-Scope today is Muse (`muse.ai`). ChatGPT and Grok need their own page adapters and are not covered.
+Scope today is Muse (`muse.ai`). Dot and Grokbot need their own page adapters and are not covered.
 
 ## Contract
 

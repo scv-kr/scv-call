@@ -56,7 +56,7 @@ pub enum Command {
     /// Register assistants and manage wake modes, shell access, routines and rules
     #[command(subcommand)]
     Assistant(AssistantCommand),
-    /// Set up an assistant platform in one step (ChatGPT (dots), Muse (muse), Grok (grok), Claude, Gemini)
+    /// Set up an assistant platform in one step (Dot, Muse, Grokbot, Duet, Gemini Agent)
     Connect {
         /// Assistant platform
         #[arg(value_enum)]
@@ -67,13 +67,13 @@ pub enum Command {
         /// Issue a new approval key and revoke the assistant's existing tokens
         #[arg(long)]
         new_key: bool,
-        /// Routine webhook URL (Grok)
+        /// Routine webhook URL (Grokbot)
         #[arg(long)]
         routine_url: Option<String>,
         /// File holding the routine webhook key, or - for stdin
         #[arg(long, allow_hyphen_values = true)]
         routine_key_file: Option<PathBuf>,
-        /// Doorbell pull request in owner/repo#N form (Claude or Gemini)
+        /// Doorbell pull request in owner/repo#N form (Duet or Gemini Agent)
         #[arg(long)]
         wake_pr: Option<String>,
     },
@@ -168,13 +168,19 @@ pub enum ApproverCommand {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ConnectPlatformArg {
-    #[value(name = "dots")]
+    /// Dot; `dots` is accepted as the earlier name.
+    #[value(name = "dot", alias = "dots")]
     Dots,
     #[value(name = "muse")]
     Muse,
-    #[value(name = "grok")]
+    /// Grokbot; `grok` is accepted as the earlier name.
+    #[value(name = "grokbot", alias = "grok")]
     Grok,
-    Claude,
+    /// Duet; `claude` is accepted as the earlier name.
+    #[value(name = "duet", alias = "claude")]
+    Duet,
+    /// Gemini Agent; `gemini` is accepted as the earlier name.
+    #[value(name = "gemini-agent", alias = "gemini")]
     Gemini,
 }
 

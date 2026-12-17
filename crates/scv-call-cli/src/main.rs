@@ -653,7 +653,7 @@ fn format_age(secs: u64) -> String {
 }
 
 /// Human sentence for a task still waiting in a wake state, e.g.
-/// `wake delivered 2h14m ago, not claimed — check the ChatGPT chat`.
+/// `wake delivered 2h14m ago, not claimed — check the Dot chat`.
 fn wake_age_line(task: &Task, wake: &WakeMode, now_secs: u64) -> Option<String> {
     let age = unclaimed_secs_at(task, now_secs)?;
     let event = if task.state == TaskState::WakeDelivered {
@@ -1139,7 +1139,7 @@ fn assistant_command(app: &App, command: AssistantCommand, machine: bool) -> Res
                 let assistants = app.store().list_assistants()?;
                 if assistants.is_empty() {
                     println!(
-                        "No assistants registered. Run `scv-call connect <dots|muse|grok|claude|gemini>` to add one."
+                        "No assistants registered. Run `scv-call connect <dot|muse|grokbot|duet|gemini-agent>` to add one."
                     );
                 }
                 for assistant in assistants {
@@ -2280,9 +2280,11 @@ fn write_stdout_line(line: &str) -> Result<bool> {
 /// ids `scv-call connect` registers, otherwise the id itself.
 pub(crate) fn assistant_display_name(id: &str) -> &str {
     match id {
-        "dots" => "ChatGPT",
+        "dot" | "dots" => "Dot",
         "muse" => "Muse",
-        "grok" => "Grok",
+        "grokbot" | "grok" => "Grokbot",
+        "duet" => "Duet",
+        "gemini-agent" => "Gemini Agent",
         other => other,
     }
 }
@@ -2402,7 +2404,7 @@ pub(crate) fn activity_line(
 }
 
 /// `activity_line` with an optional short task id shown after the speaker,
-/// e.g. `19:16:02 ChatGPT [adeccb]  run_command ...` (used by `task watch --all`).
+/// e.g. `19:16:02 Dot [adeccb]  run_command ...` (used by `task watch --all`).
 pub(crate) fn activity_line_tagged(
     entry: &scv_call_app::ActivityEntry,
     offset_secs: Option<i64>,

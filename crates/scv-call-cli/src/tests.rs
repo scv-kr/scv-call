@@ -822,7 +822,7 @@ fn unclaimed_notice_prints_once_at_threshold() {
     assert_eq!(
         notices[0].text,
         format!(
-            "ChatGPT has not claimed the task 10 min after the wake; check the ChatGPT chat or run scv-call task wake {UNCLAIMED_TEST_TASK_ID}"
+            "Dot has not claimed the task 10 min after the wake; check the Dot chat or run scv-call task wake {UNCLAIMED_TEST_TASK_ID}"
         )
     );
     assert!(
@@ -886,7 +886,7 @@ fn unclaimed_notice_uses_poll_threshold_and_duet_name() {
     assert_eq!(
         first[0].text,
         format!(
-            "duet has not claimed the task 70 min after the wake; the assistant checks on its own schedule or run scv-call task wake {UNCLAIMED_TEST_TASK_ID}"
+            "Duet has not claimed the task 70 min after the wake; the assistant checks on its own schedule or run scv-call task wake {UNCLAIMED_TEST_TASK_ID}"
         )
     );
     let second = tracker.take_notices(&task, &WakeMode::Poll, base + 210 * 60);
@@ -971,7 +971,7 @@ fn task_status_carries_unclaimed_secs_and_stall_notice() {
     assert_eq!(
         value["stall_notice"],
         serde_json::json!(format!(
-            "Grok has not claimed the task 10 min after the wake; check the Grok chat or run scv-call task wake {UNCLAIMED_TEST_TASK_ID}"
+            "Grokbot has not claimed the task 10 min after the wake; check the Grokbot chat or run scv-call task wake {UNCLAIMED_TEST_TASK_ID}"
         ))
     );
     let past_three =
@@ -1037,11 +1037,11 @@ fn wake_age_line_says_plainly_when_a_wake_is_not_claimed() {
     let stale_at = base + 2 * 3_600 + 14 * 60;
     assert_eq!(
         crate::wake_age_line(&task, &WakeMode::McpEvents, stale_at).as_deref(),
-        Some("wake delivered 2h14m ago, not claimed — check the ChatGPT chat")
+        Some("wake delivered 2h14m ago, not claimed — check the Dot chat")
     );
     assert_eq!(
         crate::wake_age_line(&task, &WakeMode::McpEvents, base + 180).as_deref(),
-        Some("wake delivered 3m ago, waiting for ChatGPT to claim")
+        Some("wake delivered 3m ago, waiting for Dot to claim")
     );
     let poll = unclaimed_test_task(TaskState::WakeRequested, "muse");
     assert_eq!(
@@ -1060,7 +1060,7 @@ fn wake_age_line_says_plainly_when_a_wake_is_not_claimed() {
     assert_eq!(
         crate::task_list_human_line(&task, &WakeMode::McpEvents, stale_at),
         format!(
-            "{UNCLAIMED_TEST_TASK_ID}\tdots\t{}\t{}\twake delivered 2h14m ago, not claimed — check the ChatGPT chat",
+            "{UNCLAIMED_TEST_TASK_ID}\tdots\t{}\t{}\twake delivered 2h14m ago, not claimed — check the Dot chat",
             crate::format_task_kind(TaskKind::Edit),
             crate::human_task_state(TaskState::WakeDelivered)
         )
@@ -1084,7 +1084,7 @@ fn stall_event_is_a_distinct_machine_event() {
     let value: serde_json::Value = serde_json::from_str(&line).unwrap();
     assert_eq!(value["event"], "stall");
     assert_eq!(value["task_id"], UNCLAIMED_TEST_TASK_ID);
-    assert_eq!(value["assistant"], "ChatGPT");
+    assert_eq!(value["assistant"], "Dot");
     assert_eq!(value["state"], "wake_delivered");
     assert_eq!(value["unclaimed_secs"], 600);
     assert_eq!(value["next_cursor"], 7);
@@ -1093,7 +1093,7 @@ fn stall_event_is_a_distinct_machine_event() {
 
 #[test]
 fn assistant_display_name_maps_duet() {
-    assert_eq!(crate::assistant_display_name("duet"), "duet");
+    assert_eq!(crate::assistant_display_name("duet"), "Duet");
 }
 
 #[test]
@@ -1140,12 +1140,12 @@ fn watch_all_short_id_and_tagged_lines() {
     let tool = entry("dots", ActivityKind::Tool, "run_command ls");
     assert_eq!(
         crate::activity_line_tagged(&tool, Some(0), Some("adeccb")),
-        "10:16:02 ChatGPT [adeccb]  run_command ls"
+        "10:16:02 Dot [adeccb]  run_command ls"
     );
     // Untagged output is unchanged.
     assert_eq!(
         crate::activity_line(&tool, Some(0)),
-        "10:16:02 ChatGPT  run_command ls"
+        "10:16:02 Dot  run_command ls"
     );
     let said = entry("muse", ActivityKind::Message, "hi");
     assert_eq!(

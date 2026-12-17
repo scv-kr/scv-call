@@ -7,13 +7,14 @@ mod cli;
 use common::{McpStdio, TempDir};
 use serde_json::{Value, json};
 
-// Private labels banned from static product copy; user-chosen IDs and
-// arbitrary message content are intentionally not inspected.
-const PRIVATE_NICKNAMES: &[&str] = &["Dot", "Grokbot", "Duet"];
+// Product copy names the assistants Dot, Muse, Grokbot, Duet and Gemini
+// Agent, not the services they run on. User-chosen IDs and arbitrary
+// message content are intentionally not inspected.
+const SERVICE_NAMES: &[&str] = &["ChatGPT", "Grok", "Claude"];
 
 fn check_words(text: &str, surface: &str, problems: &mut Vec<String>) {
     for word in text.split(|c: char| !c.is_alphanumeric() && c != '_') {
-        if PRIVATE_NICKNAMES.contains(&word) {
+        if SERVICE_NAMES.contains(&word) {
             problems.push(format!("{surface}: {word}"));
         }
     }
@@ -52,7 +53,7 @@ fn check_descriptions(node: &Value, path: &str, problems: &mut Vec<String>) {
 }
 
 #[test]
-fn product_help_and_dev_mcp_use_platform_names() {
+fn product_help_and_dev_mcp_use_assistant_names() {
     let mut problems = Vec::new();
     check_help(&mut cli::command(), "scv-call", &mut problems);
 
@@ -86,7 +87,7 @@ fn product_help_and_dev_mcp_use_platform_names() {
 
     assert!(
         problems.is_empty(),
-        "Private nicknames in product text:\n{}",
+        "Service names instead of assistant names in product text:\n{}",
         problems.join("\n")
     );
 }

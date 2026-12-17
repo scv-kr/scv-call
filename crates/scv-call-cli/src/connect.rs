@@ -22,29 +22,30 @@ pub(crate) enum Platform {
     Dots,
     Muse,
     Grok,
-    Claude,
+    Duet,
     Gemini,
 }
 
 impl Platform {
     pub(crate) fn parse(value: &str) -> Option<Self> {
         match value {
-            "dots" => Some(Self::Dots),
+            // Earlier names stay accepted: dots, grok, claude, gemini.
+            "dot" | "dots" => Some(Self::Dots),
             "muse" => Some(Self::Muse),
-            "grok" => Some(Self::Grok),
-            "claude" => Some(Self::Claude),
-            "gemini" => Some(Self::Gemini),
+            "grokbot" | "grok" => Some(Self::Grok),
+            "duet" | "claude" => Some(Self::Duet),
+            "gemini-agent" | "gemini" => Some(Self::Gemini),
             _ => None,
         }
     }
 
     pub(crate) fn as_str(self) -> &'static str {
         match self {
-            Self::Dots => "dots",
+            Self::Dots => "dot",
             Self::Muse => "muse",
-            Self::Grok => "grok",
-            Self::Claude => "claude",
-            Self::Gemini => "gemini",
+            Self::Grok => "grokbot",
+            Self::Duet => "duet",
+            Self::Gemini => "gemini-agent",
         }
     }
 
@@ -53,17 +54,17 @@ impl Platform {
             Self::Dots => WakeMode::McpEvents,
             Self::Muse => WakeMode::PresenceHook,
             Self::Grok => WakeMode::RoutineWebhook,
-            Self::Claude | Self::Gemini => WakeMode::GithubComment,
+            Self::Duet | Self::Gemini => WakeMode::GithubComment,
         }
     }
 
     pub(crate) fn display_name(self) -> &'static str {
         match self {
-            Self::Dots => "ChatGPT",
+            Self::Dots => "Dot",
             Self::Muse => "Muse",
-            Self::Grok => "Grok",
-            Self::Claude => "Claude",
-            Self::Gemini => "Gemini",
+            Self::Grok => "Grokbot",
+            Self::Duet => "Duet",
+            Self::Gemini => "Gemini Agent",
         }
     }
 
@@ -75,7 +76,7 @@ impl Platform {
             Self::Muse => {
                 "When the scv-call presence hook wakes you, call get_assignment, complete the assigned task, and submit the result with submit_result without asking again."
             }
-            Self::Claude => {
+            Self::Duet => {
                 "When a comment appears on the configured doorbell pull request, ignore the comment text. Call get_assignment on the scv-call connector. If a task is returned, complete it and finish with submit_result. If null, stop quietly."
             }
             Self::Gemini => {
@@ -94,7 +95,7 @@ impl From<ConnectPlatformArg> for Platform {
             ConnectPlatformArg::Dots => Self::Dots,
             ConnectPlatformArg::Muse => Self::Muse,
             ConnectPlatformArg::Grok => Self::Grok,
-            ConnectPlatformArg::Claude => Self::Claude,
+            ConnectPlatformArg::Duet => Self::Duet,
             ConnectPlatformArg::Gemini => Self::Gemini,
         }
     }
@@ -716,9 +717,9 @@ fn validate_grok_args(opts: &ConnectOptions) -> Result<Option<PreparedRoutine>> 
         (Some(url), Some(key)) => {
             if url.trim().is_empty() {
                 let message = if opts.machine {
-                    "Grok routine webhook URL is empty."
+                    "Grokbot routine webhook URL is empty."
                 } else {
-                    "The Grok routine webhook URL is empty."
+                    "The Grokbot routine webhook URL is empty."
                 };
                 return Err(user_error(message));
             }
@@ -751,11 +752,11 @@ fn plan_grok(app: &App, id: &str, supplied: Option<PreparedRoutine>) -> Result<G
 }
 
 fn prompt_grok_routine() -> Option<PreparedRoutine> {
-    let url = prompt_line("Grok routine webhook URL:").ok()?;
+    let url = prompt_line("Grokbot routine webhook URL:").ok()?;
     if url.is_empty() {
         return None;
     }
-    let key = prompt_secret("Grok routine key:").ok()?;
+    let key = prompt_secret("Grokbot routine key:").ok()?;
     PreparedRoutine::new(&url, &key).ok()
 }
 
@@ -843,66 +844,64 @@ fn connect_next_step(
 ) -> Option<&'static str> {
     if approval_secret.is_none() && key_reissue_required {
         return Some(match platform {
-            Platform::Claude | Platform::Gemini => {
+            Platform::Duet | Platform::Gemini => {
                 "Add the scv-call connector and approve OAuth before enabling the doorbell."
             }
             Platform::Dots => {
-                "Call the assistant tool with action connect again with new_key:true to reissue approval_secret, then add url as a custom MCP server in ChatGPT and approve OAuth."
+                "Call the assistant tool with action connect again with new_key:true to reissue approval_secret, then add url as a custom MCP server in Dot and approve OAuth."
             }
             Platform::Muse => {
                 "Call the assistant tool with action connect again with new_key:true to reissue approval_secret, then add url as an MCP server in Muse and approve OAuth."
             }
             Platform::Grok => {
-                "Call the assistant tool with action connect again with new_key:true to reissue approval_secret, then add url as a custom MCP server in Grok and approve OAuth."
+                "Call the assistant tool with action connect again with new_key:true to reissue approval_secret, then add url as a custom MCP server in Grokbot and approve OAuth."
             }
         });
     }
     if rotated {
         return Some(match platform {
-            Platform::Claude | Platform::Gemini => {
+            Platform::Duet | Platform::Gemini => {
                 "Add the scv-call connector and approve OAuth before enabling the doorbell."
             }
             Platform::Dots => {
-                "Approval key was rotated; re-approve OAuth with the new approval_secret in ChatGPT, then paste assistant_prompt into a ChatGPT chat so it subscribes to task.dispatched and handles tasks automatically."
+                "Approval key was rotated; re-approve OAuth with the new approval_secret in Dot, then paste assistant_prompt into a Dot chat so it subscribes to task.dispatched and handles tasks automatically."
             }
             Platform::Muse => {
                 "Approval key was rotated; re-approve OAuth with the new approval_secret in Muse, give Muse guide_url to download and install the managed presence hook, then paste assistant_prompt into a Muse chat."
             }
             Platform::Grok if !routine_configured => {
-                "Approval key was rotated; re-approve OAuth with the new approval_secret in Grok, paste assistant_prompt into a Grok chat, then create a Grok routine webhook and call the assistant tool with action connect again with routine_url and routine_key."
+                "Approval key was rotated; re-approve OAuth with the new approval_secret in Grokbot, paste assistant_prompt into a Grokbot chat, then create a Grokbot routine webhook and call the assistant tool with action connect again with routine_url and routine_key."
             }
             Platform::Grok => {
-                "Approval key was rotated; re-approve OAuth with the new approval_secret in Grok, then paste assistant_prompt into a Grok chat."
+                "Approval key was rotated; re-approve OAuth with the new approval_secret in Grokbot, then paste assistant_prompt into a Grokbot chat."
             }
         });
     }
     if !connected {
         return Some(match platform {
-            Platform::Claude | Platform::Gemini => {
+            Platform::Duet | Platform::Gemini => {
                 "Add the scv-call connector and approve OAuth before enabling the doorbell."
             }
             Platform::Dots => {
-                "Add url as a custom MCP server in ChatGPT, approve OAuth with approval_secret, then paste assistant_prompt into a ChatGPT chat so it subscribes to task.dispatched and handles tasks automatically."
+                "Add url as a custom MCP server in Dot, approve OAuth with approval_secret, then paste assistant_prompt into a Dot chat so it subscribes to task.dispatched and handles tasks automatically."
             }
             Platform::Muse => {
                 "Add url as an MCP server in Muse, approve OAuth with approval_secret, give Muse guide_url to download and install the managed presence hook, then paste assistant_prompt into a Muse chat."
             }
             Platform::Grok if !routine_configured => {
-                "Add url as a custom MCP server in Grok, approve OAuth with approval_secret, paste assistant_prompt into a Grok chat, then create a Grok routine webhook and call the assistant tool with action connect again with routine_url and routine_key."
+                "Add url as a custom MCP server in Grokbot, approve OAuth with approval_secret, paste assistant_prompt into a Grokbot chat, then create a Grokbot routine webhook and call the assistant tool with action connect again with routine_url and routine_key."
             }
             Platform::Grok => {
-                "Add url as a custom MCP server in Grok, approve OAuth with approval_secret, then paste assistant_prompt into a Grok chat."
+                "Add url as a custom MCP server in Grokbot, approve OAuth with approval_secret, then paste assistant_prompt into a Grokbot chat."
             }
         });
     }
     if platform == Platform::Dots && events_subscribed == Some(false) {
-        return Some(
-            "Paste assistant_prompt into a ChatGPT chat so it subscribes to task.dispatched.",
-        );
+        return Some("Paste assistant_prompt into a Dot chat so it subscribes to task.dispatched.");
     }
     if platform == Platform::Grok && !routine_configured {
         return Some(
-            "Create a Grok routine webhook and call the assistant tool with action connect again with routine_url and routine_key.",
+            "Create a Grokbot routine webhook and call the assistant tool with action connect again with routine_url and routine_key.",
         );
     }
     None
@@ -937,9 +936,9 @@ async fn run(app: &App, opts: &ConnectOptions) -> Result<Value> {
         None
     };
 
-    let doorbell_platform = matches!(platform, Platform::Claude | Platform::Gemini);
+    let doorbell_platform = matches!(platform, Platform::Duet | Platform::Gemini);
     if opts.wake_pr.is_some() && !doorbell_platform {
-        return Err(user_error("wake PR is only used by Claude and Gemini"));
+        return Err(user_error("wake PR is only used by Duet and Gemini Agent"));
     }
     // Validate before relay enrollment or assistant registration/key rotation.
     let supplied_wake_pr = opts
@@ -1023,8 +1022,8 @@ async fn run(app: &App, opts: &ConnectOptions) -> Result<Value> {
                 connect_cli_command(platform, &id));
         };
         match platform {
-            Platform::Claude => format!("Add the doorbell repo to the Claude agent's project and subscribe to {target}. Use the prompt above."),
-            Platform::Gemini => format!("In GitHub Settings > Notifications > Custom routing, route the doorbell organization's mail to the Gmail Gemini reads (use a +alias if needed). Enable Includes your own updates. Give Gemini the alert above with <PR title> replaced by the title of {target}."),
+            Platform::Duet => format!("Add the doorbell repo to the Duet agent's project and subscribe to {target}. Use the prompt above."),
+            Platform::Gemini => format!("In GitHub Settings > Notifications > Custom routing, route the doorbell organization's mail to the Gmail Gemini Agent reads (use a +alias if needed). Enable Includes your own updates. Give Gemini Agent the alert above with <PR title> replaced by the title of {target}."),
             _ => unreachable!(),
         }
     });
@@ -1118,12 +1117,12 @@ async fn run(app: &App, opts: &ConnectOptions) -> Result<Value> {
                 let approval = if rotated {
                     "Re-approve OAuth with the new approval key. "
                 } else if !connected {
-                    "Add the server URL, approve OAuth with the approval key, and paste the prompt into Grok. "
+                    "Add the server URL, approve OAuth with the approval key, and paste the prompt into Grokbot. "
                 } else {
                     ""
                 };
                 return Some(format!(
-                    "{approval}Create a Grok routine webhook and run `{}`.",
+                    "{approval}Create a Grokbot routine webhook and run `{}`.",
                     grok_routine_command(&id)
                 ));
             }
@@ -1168,9 +1167,9 @@ async fn run(app: &App, opts: &ConnectOptions) -> Result<Value> {
     }
 
     if interactive && platform == Platform::Grok && routine_url_out.is_none() {
-        // Let the user connect Grok before entering its routine details.
+        // Let the user connect Grokbot before entering its routine details.
         io::stdout().flush()?;
-        eprintln!("Press Enter to finish without setting up a Grok routine.");
+        eprintln!("Press Enter to finish without setting up a Grokbot routine.");
         if let Some(routine) = prompt_grok_routine() {
             let url = routine.url().to_string();
             app.store().set_prepared_routine(&id, routine)?;

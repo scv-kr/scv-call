@@ -1,11 +1,13 @@
 # scv-call
 
+AI 비서(Dot, Duet, Gemini Agent, Grokbot, Muse)를 불러 내 로컬 저장소에서 일하게 하세요.
+
 **한국어** · [English](README.en.md)
 
 안내서와 relay: [https://scv.email](https://scv.email)
 
-scv-call은 코딩 작업(리뷰나 수정)을 원격 개인 비서(예: ChatGPT, Claude,
-Gemini, Grok, Muse)에게 맡겨, 내 컴퓨터의 Git 작업 공간에서 직접 일하게
+scv-call은 코딩 작업(리뷰나 수정)을 원격 개인 비서(예: Dot, Duet,
+Gemini Agent, Grokbot, Muse)에게 맡겨, 내 컴퓨터의 Git 작업 공간에서 직접 일하게
 해 줍니다. 내 컴퓨터를 인터넷에 직접 노출할 필요는 없습니다. 터미널이나 로컬
 코딩 에이전트에서 작업을 만들면, 비서가 작업을 가져가 MCP 도구로 파일을 읽고
 수정하고, 등록한 검사를 실행한 뒤, 확인할 수 있는 결과를 제출합니다.
@@ -50,8 +52,8 @@ Gemini, Grok, Muse)에게 맡겨, 내 컴퓨터의 Git 작업 공간에서 직�
   대신하지 않습니다.
 - [scv.email](https://scv.email) relay 계정(`scv-call relay login` 중에
   만들어집니다).
-- OAuth로 HTTPS 사용자 지정 MCP 서버에 연결할 수 있는 원격 비서. ChatGPT
-  (`dots`), Muse(`muse`), Grok(`grok`), Claude(`claude`), Gemini(`gemini`)용
+- OAuth로 HTTPS 사용자 지정 MCP 서버에 연결할 수 있는 원격 비서. Dot
+  (`dot`), Muse(`muse`), Grokbot(`grokbot`), Duet(`duet`), Gemini Agent(`gemini-agent`)용
   사전 설정이 있습니다.
 - 선택: CLI 대신 stdio MCP로 작업을 만들고 따라가고 싶다면, stdio MCP를 쓰는
   로컬 코딩 에이전트. Chrome은 선택 기능인 approver에만 필요합니다(아래 참고).
@@ -108,8 +110,8 @@ scv-call update           # 설치하고 서비스를 재시작합니다
    저장된 것입니다. 출력된 다음 단계를 따라 서비스를 시작하세요.
    로그: `journalctl --user -u scv-call`.
 
-2. **비서를 연결합니다.** 플랫폼을 고르세요. `dots`(ChatGPT), `muse`(Muse),
-   `grok`(Grok), `claude`(Claude), `gemini`(Gemini).
+2. **비서를 연결합니다.** 플랫폼을 고르세요. `dot`(Dot), `muse`(Muse),
+   `grokbot`(Grokbot), `duet`(Duet), `gemini-agent`(Gemini Agent).
 
    ```sh
    scv-call connect muse
@@ -119,20 +121,20 @@ scv-call update           # 설치하고 서비스를 재시작합니다
    출력합니다(Muse는 `Guide:`도 출력). 비서 앱에서 `/mcp`까지 포함한 서버 URL을
    사용자 지정 MCP 서버로 추가하고, 승인 키로 OAuth를 승인하세요. Muse에는 guide
    URL을 주어 wake hook을 설치하게 한 뒤, 출력된 프롬프트를 채팅에 붙여 넣으세요.
-   ChatGPT에는 프롬프트를 붙여 넣어 `task.dispatched`를 구독하게 하세요. Grok은
+   Dot에는 프롬프트를 붙여 넣어 `task.dispatched`를 구독하게 하세요. Grokbot은
    앱에서 routine webhook을 만들고 CLI가 물을 때 URL과 키를 입력하거나,
-   `scv-call connect grok --routine-url <URL> --routine-key-file <path>`로 미리
-   넘긴 뒤, 출력된 프롬프트를 Grok에 붙여 넣으세요. 평소 다시 실행할 때는 기존
+   `scv-call connect grokbot --routine-url <URL> --routine-key-file <path>`로 미리
+   넘긴 뒤, 출력된 프롬프트를 Grokbot에 붙여 넣으세요. 평소 다시 실행할 때는 기존
    키를 출력하지 않습니다. 키를 잃어버렸다면 `--new-key`를 쓰고 OAuth를 다시
    승인하세요.
 
-   Claude나 Gemini는 비공개 GitHub 저장소에 비서마다 merge하지 않을 draft pull
+   Duet이나 Gemini Agent는 비공개 GitHub 저장소에 비서마다 merge하지 않을 draft pull
    request를 하나씩 둡니다. GitHub CLI를 설치하고 서비스 사용자로
-   `gh auth login`을 실행하세요. `scv-call connect claude --wake-pr 'owner/repo#1'`
-   (Gemini는 `scv-call connect gemini --wake-pr 'owner/repo#2'`)을 실행합니다.
-   `owner/repo#N`은 실제 저장소와 PR 번호로 바꾸세요. Claude는 에이전트 프로젝트에
-   그 저장소가 있고 PR을 구독해야 합니다. Gemini는 GitHub organization 메일이
-   Gemini가 읽는 Gmail로 가도록 라우팅되어 있고, **Includes your own updates**가
+   `gh auth login`을 실행하세요. `scv-call connect duet --wake-pr 'owner/repo#1'`
+   (Gemini Agent는 `scv-call connect gemini-agent --wake-pr 'owner/repo#2'`)을 실행합니다.
+   `owner/repo#N`은 실제 저장소와 PR 번호로 바꾸세요. Duet은 에이전트 프로젝트에
+   그 저장소가 있고 PR을 구독해야 합니다. Gemini Agent는 GitHub organization 메일이
+   Gemini Agent가 읽는 Gmail로 가도록 라우팅되어 있고, **Includes your own updates**가
    켜져 있고, 실제 PR 제목이 들어간 출력된 메일 알림이 필요합니다. 이 옵션 없이
    등록하면 wake 설정이 보류된 상태로 등록됩니다.
 
@@ -320,8 +322,8 @@ turn을 시작하려면 전역 스위치, shell 모드 `on` 또는 `sandboxed`, 
   비서 앱에 서버가 아직 연결되어 있는지, `Prompt:`를 붙여 넣었는지 확인하세요.
   `scv-call task wake <id>`는 전달을 다시 시도하고, `scv-call task watch <id>`는
   wake 실패와 그 이유를 보여 줍니다.
-- **Claude의 doorbell이 더 이상 깨우지 않음:** draft PR을 다시 구독하세요.
-- **Gemini가 doorbell 메일을 받지 못함:** GitHub organization의 사용자 지정
+- **Duet의 doorbell이 더 이상 깨우지 않음:** draft PR을 다시 구독하세요.
+- **Gemini Agent가 doorbell 메일을 받지 못함:** GitHub organization의 사용자 지정
   라우팅, **Includes your own updates**, 알림의 보낸 사람과 제목을 확인하세요.
   게시가 실패했다면 서비스 사용자로 `gh auth status --hostname github.com`을
   확인하세요. 실행 파일 경로가 바뀌었다면 `assistant wake-pr set`을 다시
@@ -350,7 +352,7 @@ stdout으로 내고, 실행 오류는 stderr에
 scv-call assistant wake-pr set <id> <owner/repo#N>
 scv-call assistant wake-pr show <id>
 scv-call assistant wake-pr clear <id>
-scv-call connect <dots|muse|grok|claude|gemini> [--id <id>] [--new-key] \
+scv-call connect <dot|muse|grokbot|duet|gemini-agent> [--id <id>] [--new-key] \
   [--routine-url <URL>] [--routine-key-file <path|->] [--wake-pr <owner/repo#N>]
 # 이미 있는 id를 등록하면 키가 바뀝니다. wake 모드만 바꾸려면 set-wake를 쓰세요.
 scv-call assistant register <id> --wake <mcp-events|poll|presence-hook|routine-webhook|github-comment>

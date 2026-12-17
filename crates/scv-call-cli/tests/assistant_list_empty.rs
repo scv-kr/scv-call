@@ -7,6 +7,6 @@ fn empty_assistant_list_explains_how_to_connect() {
     assert_cli_stdout(
         temp.path(),
         &["assistant", "list"],
-        "No assistants registered. Run `scv-call connect <dots|muse|grok|claude|gemini>` to add one.\n",
+        "No assistants registered. Run `scv-call connect <dot|muse|grokbot|duet|gemini-agent>` to add one.\n",
     );
 }

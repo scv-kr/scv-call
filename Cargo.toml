@@ -5,10 +5,10 @@ members = ["crates/*"]
 # Shared package metadata. Only the scv-call binary ships (tagged GitHub
 # releases); no crate is published to crates.io.
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.97.1"
-description = "Request code reviews and edits from remote personal assistants against a local Git workspace, over MCP"
+description = "Call your AI assistants (Dot, Duet, Gemini Agent, Grokbot, Muse) to work on your local repo"
 repository = "https://github.com/scv-kr/scv-call"
 readme = "README.md"
 license = "MIT"
