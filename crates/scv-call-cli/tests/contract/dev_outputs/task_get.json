@@ -1,0 +1,49 @@
+{
+  "assistant": "<string>",
+  "created_at": "<string>",
+  "entries": [
+    {
+      "assistant": "<string>",
+      "at": "<string>",
+      "kind": "<string>",
+      "text": "wake_requested"
+    }
+  ],
+  "epoch": "<number>",
+  "history": [
+    {
+      "at": "<string>",
+      "from": "created",
+      "note": null,
+      "to": "wake_requested"
+    }
+  ],
+  "id": "<string>",
+  "instructions": "<string>",
+  "kind": "edit",
+  "lines": [
+    "<string>"
+  ],
+  "messages": [
+    {
+      "actor": "<string>",
+      "at": "<string>",
+      "epoch": "<number>",
+      "kind": "<string>",
+      "seq": "<number>",
+      "text": "<string>"
+    }
+  ],
+  "more": false,
+  "needs_reply": false,
+  "next_cursor": {
+    "activity": "<number>",
+    "messages": "<number>"
+  },
+  "open_question_id": null,
+  "result": null,
+  "state": "accepted",
+  "task_id": "<string>",
+  "updated_at": "<string>",
+  "workspace": "<string>"
+}

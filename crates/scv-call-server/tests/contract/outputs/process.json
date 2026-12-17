@@ -1,0 +1,11 @@
+{
+  "dropped": false,
+  "exit_code": null,
+  "next": "<number>",
+  "output": "<string>",
+  "owner_updates": [],
+  "process_id": "<string>",
+  "running": true,
+  "signal": null,
+  "timed_out": false
+}

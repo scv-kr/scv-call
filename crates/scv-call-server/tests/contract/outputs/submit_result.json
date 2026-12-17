@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "name": "<string>",
+      "status": "passed"
+    }
+  ],
+  "owner_updates": [],
+  "state": "completed",
+  "task_id": "<string>"
+}

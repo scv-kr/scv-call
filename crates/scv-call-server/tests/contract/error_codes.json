@@ -1,0 +1,19 @@
+[
+  "agent_not_enabled",
+  "check_running",
+  "delegation_needs_edit",
+  "delegation_running",
+  "internal",
+  "invalid_argument",
+  "limit_exceeded",
+  "not_claimed",
+  "not_found",
+  "outside_root",
+  "read_only",
+  "too_large",
+  "turn_running",
+  "unknown_check",
+  "unknown_session",
+  "shell_disabled",
+  "sandbox_unavailable"
+]

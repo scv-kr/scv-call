@@ -1,0 +1,25 @@
+[package]
+name = "scv-call-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description.workspace = true
+repository.workspace = true
+readme.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+scv-call-core = { path = "../scv-call-core" }
+scv-call-delegate = { path = "../scv-call-delegate" }
+scv-call-wake = { path = "../scv-call-wake" }
+scv-call-workspace = { path = "../scv-call-workspace" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+landlock = "=0.4.8"

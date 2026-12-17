@@ -1,0 +1,8 @@
+{
+  "assistants": {
+    "alpha": {
+      "branch": "<string>",
+      "text": "<string>"
+    }
+  }
+}

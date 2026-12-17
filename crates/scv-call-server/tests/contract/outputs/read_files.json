@@ -1,0 +1,11 @@
+{
+  "files": [
+    {
+      "content": "<string>",
+      "path": "<string>",
+      "total_lines": "<number>",
+      "truncated": false
+    }
+  ],
+  "owner_updates": []
+}

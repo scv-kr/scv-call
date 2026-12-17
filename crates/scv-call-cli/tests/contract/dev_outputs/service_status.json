@@ -1,0 +1,11 @@
+{
+  "active": false,
+  "installed": false,
+  "next_step": null,
+  "public_url": "<string>",
+  "relay_connected": false,
+  "relay_device_revoked": false,
+  "relay_error": null,
+  "service_error": null,
+  "service_state": null
+}

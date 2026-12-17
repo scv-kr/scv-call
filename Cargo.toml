@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+# Shared package metadata. Only the scv-call binary ships (tagged GitHub
+# releases); no crate is published to crates.io.
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+description = "Request code reviews and edits from remote personal assistants against a local Git workspace, over MCP"
+repository = "https://github.com/scv-kr/scv-call"
+readme = "README.md"
+license = "MIT"
+
+# Third-party crates are not what the tests assert on. opt-level 0 plus full
+# debuginfo makes the cold dependency build and the test run slower.
+# `*` does not match workspace members, so local debugging of our crates is
+# unchanged. CI sets CARGO_PROFILE_{DEV,TEST}_DEBUG=line-tables-only, which
+# applies to workspace crates only; these package overrides still win for
+# dependencies (verified: deps get opt-level 1 and strip=debuginfo).
+[profile.dev.package."*"]
+opt-level = 1
+debug = 0
+
+[profile.test.package."*"]
+opt-level = 1
+debug = 0

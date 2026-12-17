@@ -1,0 +1,11 @@
+{
+  "duration_ms": "<number>",
+  "exit_code": "<number>",
+  "owner_updates": [],
+  "stderr": "<string>",
+  "stderr_truncated": false,
+  "stdout": "<string>",
+  "stdout_truncated": false,
+  "timed_out": false,
+  "yielded": false
+}

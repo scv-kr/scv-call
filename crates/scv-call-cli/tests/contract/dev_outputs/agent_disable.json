@@ -1,0 +1,5 @@
+{
+  "agent": "<string>",
+  "disabled": true,
+  "workspace": "<string>"
+}

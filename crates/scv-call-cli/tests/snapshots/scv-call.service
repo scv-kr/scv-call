@@ -1,0 +1,18 @@
+[Unit]
+Description=scv-call MCP relay and OAuth server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart="<SCV_CALL>" --state-dir "<STATE_DIR>" service run
+Restart=always
+RestartSec=2
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+RestartPreventExitStatus=4 78
+Environment="PATH=<PATH>"
+
+[Install]
+WantedBy=default.target

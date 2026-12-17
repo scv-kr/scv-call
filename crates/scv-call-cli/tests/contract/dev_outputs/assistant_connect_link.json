@@ -1,0 +1,10 @@
+{
+  "assistant": "<string>",
+  "binding_id": "<string>",
+  "check_interval_secs": "<number>",
+  "created_at": "<string>",
+  "guide_url": "<string>",
+  "hook_url": "<string>",
+  "rewake_secs": "<number>",
+  "signal_url": "<string>"
+}

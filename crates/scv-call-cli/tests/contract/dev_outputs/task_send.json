@@ -1,0 +1,7 @@
+{
+  "epoch": "<number>",
+  "id": "<string>",
+  "seq": "<number>",
+  "state": "accepted",
+  "wake": "<string>"
+}

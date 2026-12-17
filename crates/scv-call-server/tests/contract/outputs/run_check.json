@@ -1,0 +1,9 @@
+{
+  "detail": null,
+  "elapsed_secs": "<number>",
+  "name": "<string>",
+  "next": "<number>",
+  "output": "<string>",
+  "owner_updates": [],
+  "status": "passed"
+}

@@ -1,0 +1,21 @@
+{
+  "approval_secret": null,
+  "assistant": "<string>",
+  "assistant_prompt": "<string>",
+  "connected": false,
+  "connection": "<string>",
+  "events_subscribed": null,
+  "guide_url": "<string>",
+  "key_reissue_required": true,
+  "next_step": "<string>",
+  "platform": "<string>",
+  "relay_connected": false,
+  "relay_error": null,
+  "routine_url": null,
+  "service_active": false,
+  "service_error": null,
+  "service_state": null,
+  "url": "<string>",
+  "wake": "<string>",
+  "warning": null
+}

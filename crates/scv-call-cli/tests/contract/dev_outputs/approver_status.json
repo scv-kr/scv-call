@@ -1,0 +1,19 @@
+{
+  "assistants": {
+    "alpha": {
+      "port": "<number>",
+      "profile": "<string>",
+      "site": "<string>",
+      "url": "<string>"
+    }
+  },
+  "recent": [],
+  "rules": [
+    {
+      "action_contains": "<string>",
+      "assistant": "<string>",
+      "repo": "<string>"
+    }
+  ],
+  "sites": {}
+}

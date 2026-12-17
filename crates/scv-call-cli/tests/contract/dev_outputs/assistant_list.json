@@ -1,0 +1,9 @@
+{
+  "assistants": [
+    {
+      "id": "<string>",
+      "shell": "<string>",
+      "wake": "poll"
+    }
+  ]
+}

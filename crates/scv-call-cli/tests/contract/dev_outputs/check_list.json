@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "<string>"
+      ],
+      "env_pass": [
+        "<string>"
+      ],
+      "name": "<string>",
+      "timeout_secs": "<number>"
+    }
+  ]
+}

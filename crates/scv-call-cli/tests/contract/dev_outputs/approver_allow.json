@@ -1,0 +1,8 @@
+{
+  "rule": {
+    "action_contains": "<string>",
+    "assistant": "<string>",
+    "repo": "<string>"
+  },
+  "rules": "<number>"
+}

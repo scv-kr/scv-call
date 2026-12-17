@@ -1,0 +1,32 @@
+[package]
+name = "scv-call-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description.workspace = true
+repository.workspace = true
+readme.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "scv-call"
+path = "src/main.rs"
+
+[dependencies]
+scv-call-app = { path = "../scv-call-app" }
+scv-call-approver = { path = "../scv-call-approver" }
+scv-call-core = { path = "../scv-call-core" }
+scv-call-relay = { path = "../scv-call-relay" }
+scv-call-server = { path = "../scv-call-server" }
+scv-call-wake = { path = "../scv-call-wake" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+
+[dev-dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
+syn = { version = "2", features = ["full", "visit"] }

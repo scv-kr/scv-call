@@ -1,0 +1,17 @@
+{
+  "agent": "<string>",
+  "model": null,
+  "native_id": null,
+  "owner_updates": [],
+  "session_id": "<string>",
+  "task_id": "<string>",
+  "turns": [
+    {
+      "finished_at": null,
+      "index": "<number>",
+      "reason": null,
+      "started_at": "<string>",
+      "state": "running"
+    }
+  ]
+}

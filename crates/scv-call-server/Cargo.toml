@@ -1,0 +1,29 @@
+[package]
+name = "scv-call-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description.workspace = true
+repository.workspace = true
+readme.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+scv-call-app = { path = "../scv-call-app" }
+scv-call-core = { path = "../scv-call-core" }
+scv-call-oauth = { path = "../scv-call-oauth" }
+scv-call-wake = { path = "../scv-call-wake" }
+scv-call-workspace = { path = "../scv-call-workspace" }
+anyhow = "1"
+axum = "0.8"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+
+[dev-dependencies]
+scv-call-delegate = { path = "../scv-call-delegate" }
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json"] }

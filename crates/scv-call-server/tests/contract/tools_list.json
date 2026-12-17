@@ -1,0 +1,509 @@
+{
+  "tools": [
+    {
+      "description": "Resume an accepted task (resumed: true with resume_context), otherwise claim the oldest pending task; returns task: null if idle. Includes registered check names, check_commands (name, argv, timeout_secs), and delegate_agents (agent name and whether it is enabled for the task) when delegation is on. If a name in the returned tools list is missing from your client, use `post_message` to ask the owner to refresh the connector.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_assignment"
+    },
+    {
+      "description": "List entries in a directory inside the claimed task's workspace. Returns too_large if the directory contains more than 20000 entries.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Workspace-relative directory path; defaults to the workspace root.",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "type": "object"
+      },
+      "name": "list_dir"
+    },
+    {
+      "description": "Read 1 to 50 UTF-8 files in one call. Returns per-file errors inline and marks a file skipped if including it would exceed 1048576 bytes; later files that fit are still returned. Set offset and limit to read the same line range in each file. The text format prefixes each line with its 1-based number and a tab.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "default": "lines",
+            "description": "Plain content (lines, default) or numbered content (text); size caps apply to the returned format.",
+            "enum": [
+              "lines",
+              "text"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum lines per file; takes precedence over max_lines_per_file.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "max_lines_per_file": {
+            "description": "Maximum lines per file when limit is omitted.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 1,
+            "description": "First line to return in each file (1-based).",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "paths": {
+            "description": "Workspace-relative paths of the files to read.",
+            "items": {
+              "description": "A workspace-relative file path.",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "paths"
+        ],
+        "type": "object"
+      },
+      "name": "read_files"
+    },
+    {
+      "description": "Search UTF-8 files using a regular expression. Respects ignore rules and skips .git, symlinks, binary files and files over 1 MiB. Returns up to 500 matches (default 200), with lines capped at 500 characters and total output capped at 262144 bytes. Invalid regular expressions or globs return invalid_argument.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "case_insensitive": {
+            "description": "Ignore case in the regular expression; defaults to false.",
+            "type": "boolean"
+          },
+          "glob": {
+            "description": "Optional glob filter for file paths.",
+            "type": "string"
+          },
+          "max_results": {
+            "description": "Maximum number of matches to return; defaults to 200.",
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "description": "Workspace-relative file or directory path; defaults to the workspace root.",
+            "type": "string"
+          },
+          "pattern": {
+            "description": "Rust regular expression to match against file contents.",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "pattern"
+        ],
+        "type": "object"
+      },
+      "name": "search_files"
+    },
+    {
+      "description": "List workspace-relative paths matching a glob. Respects ignore rules and skips .git and symlinks. Returns up to 2000 paths. An invalid glob returns invalid_argument.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Workspace-relative directory path; defaults to the workspace root.",
+            "type": "string"
+          },
+          "pattern": {
+            "description": "Glob pattern for workspace-relative paths.",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "pattern"
+        ],
+        "type": "object"
+      },
+      "name": "glob_files"
+    },
+    {
+      "description": "Inspect Git status or diff (at most 256 paths). In a managed clone, fetch the recorded origin on review or edit tasks. Edit tasks on rules.branch may push only that branch without force, or use pr_create with title and body to open a PR to the repository default branch or return the open PR URL. Run checks after fetch or push. Arguments outside the chosen action return invalid_argument.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "Choose the Git operation.",
+            "enum": [
+              "status",
+              "diff",
+              "fetch",
+              "push",
+              "pr_create"
+            ],
+            "type": "string"
+          },
+          "body": {
+            "description": "Required for pr_create only: pull request body.",
+            "type": "string"
+          },
+          "paths": {
+            "description": "For diff only: restrict the diff to these workspace-relative paths.",
+            "items": {
+              "description": "A workspace-relative file path.",
+              "type": "string"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          "staged": {
+            "description": "For diff only: show staged instead of unstaged changes; defaults to false.",
+            "type": "boolean"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Required for pr_create only: pull request title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "git"
+    },
+    {
+      "description": "Create, replace or append to a UTF-8 file in the task's workspace. The resulting file is limited to 1 MiB. Rejected for review tasks.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "append": {
+            "default": false,
+            "description": "Append instead of replacing; create the file if missing.",
+            "type": "boolean"
+          },
+          "content": {
+            "description": "UTF-8 text to write or append.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Workspace-relative path of the file to write.",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "path",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "write_file"
+    },
+    {
+      "description": "Edit UTF-8 files in the task's workspace. Choose exactly one mode: old and new with path replace one exact occurrence; edits with path apply 1 to 100 non-overlapping replacements matched against the original text, atomically; patch without path applies a unified diff. Patch mode supports multiple hunks, no-newline markers and /dev/null creation or deletion. Binary, rename and copy patches are refused. The patch and each resulting file are limited to 1 MiB; paths and hunks are checked before writing and partial write failures are rolled back. Arguments outside the selected mode return invalid_argument. Rejected for review tasks.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "edits": {
+            "description": "One to 100 exact replacements to apply atomically to one file.",
+            "items": {
+              "additionalProperties": false,
+              "description": "One exact replacement in the original file.",
+              "properties": {
+                "new": {
+                  "description": "Replacement text; may be empty to remove the match.",
+                  "type": "string"
+                },
+                "old": {
+                  "description": "Exact original text; must occur once and not overlap another edit.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "old",
+                "new"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "new": {
+            "description": "Replacement text; use with old.",
+            "type": "string"
+          },
+          "old": {
+            "description": "Exact original text to replace; use with new.",
+            "type": "string"
+          },
+          "patch": {
+            "description": "Unified diff for patch mode; at most 1 MiB.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Workspace-relative file path for old/new or edits mode only.",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "type": "object"
+      },
+      "name": "edit_file"
+    },
+    {
+      "description": "Run a registered check by name in the claimed edit task. Rejected for review tasks; an unregistered name returns unknown_check. Waits up to 25 seconds. If the reply says running, call `run_check` with the same name to poll without starting a second run. Replies include elapsed_secs and a next byte offset. Pass next as since to receive up to 4 KiB of new live output; dropped is true if the offset predates the 16 KiB live buffer. A finished reply includes bounded output, optionally filtered by grep then tail_lines, with output_filtered_from counting captured lines before filtering. Run registered checks just before `submit_result`: any later write tool or `run_command` call makes the earlier check not_run, even when the command only reads the workspace.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "grep": {
+            "description": "Filter finished output by Rust regex and prefix matches with their captured line number.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "name": {
+            "description": "Registered check name from `get_assignment`.",
+            "type": "string"
+          },
+          "since": {
+            "description": "Byte offset into the check's combined output (a previous reply's next); a running reply then returns only output after it.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tail_lines": {
+            "description": "Keep the last N lines of finished output after grep, if set.",
+            "maximum": 2000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "run_check"
+    },
+    {
+      "description": "Run a shell command with bash -lc inside the claimed task's workspace. Available for review and edit tasks; workspace_unchanged records review changes. A completed foreground call returns separate stdout and stderr, each retaining the first and last 32 KiB when over 64 KiB. Filter finished output with grep then tail_lines; the reply includes counts before filtering. If still running after yield_after_secs, the foreground call returns yielded true, process_id, pid and duration_ms. Use `process` to list, read or stop it. Foreground processes are listed from spawn, and a dropped client call does not prevent inspection. A yielded process counts toward the four-process limit and retains its original timeout; the read action of `process` reports timed_out on expiry. If yielding is unavailable because the limit is full, the call keeps waiting. A background start returns process_id and pid immediately, ignores timeout_secs and yield_after_secs, and returns limit_exceeded when four live slots are in use. Task processes end when the claim is lost.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "background": {
+            "default": false,
+            "description": "Return a process ID immediately instead of waiting; defaults to false.",
+            "type": "boolean"
+          },
+          "command": {
+            "description": "Shell command to run with bash -lc.",
+            "type": "string"
+          },
+          "cwd": {
+            "description": "Workspace-relative directory; defaults to the workspace root.",
+            "type": "string"
+          },
+          "grep": {
+            "description": "Filter each finished foreground stream by Rust regex and prefix matches with their captured line number.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "tail_lines": {
+            "description": "Keep the last N lines of each finished foreground stream after grep, if set.",
+            "maximum": 2000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          },
+          "timeout_secs": {
+            "default": 120,
+            "description": "Foreground time limit in seconds, including time after a yield; ignored in background mode.",
+            "maximum": 600,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "yield_after_secs": {
+            "default": 25,
+            "description": "Foreground only: stop waiting after this many seconds and return yielded true with a process_id for the still-running command.",
+            "maximum": 600,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "run_command"
+    },
+    {
+      "description": "Inspect or stop processes belonging to the claimed task. The list action shows processes in start order, including foreground `run_command` calls and up to the 16 most recent finished entries. The read action returns up to 64 KiB of merged output from the 1 MiB ring, with next as the byte offset for later reads and dropped indicating an expired offset. When there is no output to read while the process runs, wait_secs can wait up to 25 seconds for output or exit. Read replies include exit_code, signal and timed_out. The kill action stops a process group with SIGTERM, then SIGKILL after two seconds if needed; it returns killed, exit_code and signal. Arguments outside the chosen action return invalid_argument.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "List task processes, read one process's output, or stop one process.",
+            "enum": [
+              "list",
+              "read",
+              "kill"
+            ],
+            "type": "string"
+          },
+          "process_id": {
+            "description": "Process ID returned by `run_command` or listed by `process`; for read and kill only.",
+            "type": "string"
+          },
+          "since": {
+            "default": 0,
+            "description": "Byte offset to read from (a previous reply's next); for read only.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          },
+          "wait_secs": {
+            "default": 0,
+            "description": "action read only: seconds to wait for new output after since while the process runs; 0 replies at once.",
+            "maximum": 25,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "process"
+    },
+    {
+      "description": "Post a short progress note or answer for the task owner. Blank text returns invalid_argument; more than 4,000 characters or 16 KiB returns too_large.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Nonblank progress update or answer for the task owner.",
+            "maxLength": 4000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "post_message"
+    },
+    {
+      "description": "Complete the claimed task with a summary and check reports. The server records registered outcomes from `run_check`; a later workspace write tool or `run_command` call makes the earlier check not_run. An active check or delegated turn blocks submission.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "description": "Up to 64 reports, each with a name, outcome and optional detail.",
+            "items": {
+              "description": "The result of one check.",
+              "properties": {
+                "detail": {
+                  "description": "Optional evidence or explanation for the outcome.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name of the check being reported.",
+                  "type": "string"
+                },
+                "outcome": {
+                  "description": "Whether the check passed, failed, or was not run.",
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "not_run"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "outcome"
+              ],
+              "type": "object"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
+          "summary": {
+            "description": "Task summary. Total bytes across summary and checks (names and details) over 64 KiB are refused with too_large.",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "Task ID returned by `get_assignment` for the task you claimed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "summary",
+          "checks"
+        ],
+        "type": "object"
+      },
+      "name": "submit_result"
+    }
+  ]
+}

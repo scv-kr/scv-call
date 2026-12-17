@@ -1,0 +1,9 @@
+{
+  "assistant": "<string>",
+  "launched": true,
+  "next_step": "<string>",
+  "port": "<number>",
+  "profile": "<string>",
+  "site": "<string>",
+  "url": "<string>"
+}

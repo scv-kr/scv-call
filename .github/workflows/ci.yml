@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+  # Workspace crates were rebuilt every run (deps-only cache). On a warm
+  # dependency cache the test step was ~204s: ~92s of that was compiling
+  # the workspace with full debuginfo (scv-call-cli ~75s) and ~112s was running
+  # test binaries one after another. Line tables keep panic locations.
+  # One job on purpose: a second runner would bill twice the minutes.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_PROFILE_TEST_DEBUG: line-tables-only
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          # Default is dependencies only, so workspace crates recompiled on
+          # every run. Cargo fingerprints still rebuild a crate whose
+          # sources changed; the cache key includes the CARGO_* profile env.
+          cache-workspace-crates: "true"
+      - name: fmt
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: install cargo-nextest
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2
+        with:
+          tool: cargo-nextest@0.9.154
+      - name: test
+        # Same lib, bin, and integration tests as `cargo test --workspace`.
+        # nextest does not run doctests; those stay their own gate.
+        run: |
+          cargo nextest run --workspace
+          cargo test --workspace --doc

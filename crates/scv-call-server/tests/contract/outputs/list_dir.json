@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "path": "<string>",
+      "size": "<number>"
+    }
+  ],
+  "owner_updates": []
+}

@@ -1,0 +1,10 @@
+{
+  "agent": {
+    "agent": "<string>",
+    "env_pass": [
+      "<string>"
+    ],
+    "model": "<string>"
+  },
+  "workspace": "<string>"
+}
